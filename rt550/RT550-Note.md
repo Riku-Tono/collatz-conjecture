@@ -43,10 +43,10 @@ $$
 
 Here $\nu_2$ is the exponent of 2 in a positive integer. This is the **original-start convention** (`original_n_strict` in [2, 3]). Each block takes exactly $w_i$ shortcut steps, including the first halving in an odd step. Thus
 
-```math
-S_i=\sum_{h<i}w_h,\qquad x_i=T^{S_i}(n),\qquad
+$$
+S_i=\sum_{h\lt i}w_h,\qquad x_i=T^{S_i}(n),\qquad
 R_i=S_m-S_i=\sum_{h=i}^{m-1}w_h .
-```
+$$
 
 The coordinate $R_i$ (`remaining_K`) counts shortcut steps left until 1. It depends on the chosen endpoint. The separate escape-window experiment in [2] uses a different endpoint and is outside this note.
 
