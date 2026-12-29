@@ -1,0 +1,7 @@
+mode,metric,hits,total
+odd_core,hits_64_95_to_32_63,536,550
+odd_core,hits_full_A_signature,377,550
+odd_core,first_hit_strict_64_to_32,7,550
+original_n_strict,hits_64_95_to_32_63,538,550
+original_n_strict,hits_full_A_signature,365,550
+original_n_strict,first_hit_strict_64_to_32,5,550

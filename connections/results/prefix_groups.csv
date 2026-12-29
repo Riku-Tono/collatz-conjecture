@@ -1,0 +1,5 @@
+group,starts_in_group,events,horizon_rows,drift,net,drawdown
+direct_to_exit,1,2,22,0.29248603,-1.30299673,2.75081387
+drift_down,21,490,3029,-2.72174218,-3.16938409,4.36908497
+mid_band_wait_then_drop,2,30,268,-2.59140276,-1.32246565,4.02382386
+no_exit_layer_observed,2,10,63,0.02355962,-5.6354435,6.54557645

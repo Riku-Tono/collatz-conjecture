@@ -1,0 +1,5 @@
+level,rows,observations,unique,singleton,function_like
+F_x,30,420,24,8,24
+F_p_x,30,420,24,8,24
+F_p_side_x,38,420,31,8,31
+F_p_side_basin_x,56,420,56,10,56

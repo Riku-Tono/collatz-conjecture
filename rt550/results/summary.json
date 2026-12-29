@@ -1,0 +1,108 @@
+{
+  "inverse_depth10": [
+    47,
+    142,
+    143,
+    428,
+    429,
+    430,
+    1288,
+    1290,
+    1292,
+    1293,
+    1297,
+    3872,
+    3880,
+    3882,
+    3888,
+    3892,
+    3893,
+    3905,
+    11648,
+    11680,
+    11688,
+    11690,
+    11716,
+    11717,
+    11718,
+    35072,
+    35136,
+    35152,
+    35156,
+    35157,
+    105472
+  ],
+  "occurrences": 593,
+  "odd_at_R65": [
+    71,
+    215,
+    645,
+    1941,
+    5845,
+    5859
+  ],
+  "odd_core": {
+    "continuous": {
+      "A_inflow": 53,
+      "A_start": 278
+    },
+    "entry_is_pass": 7,
+    "faces": {
+      "A_inflow": 91,
+      "A_start": 377,
+      "Other_inflow": 2,
+      "Other_start": 66,
+      "none": 14
+    },
+    "focus": 18882
+  },
+  "rt_starts": 550,
+  "shares": [
+    {
+      "A": 469,
+      "passes": 538,
+      "percent": 87.174721,
+      "require_103": 0,
+      "rt": 1
+    },
+    {
+      "A": 699,
+      "passes": 1044,
+      "percent": 66.954023,
+      "require_103": 0,
+      "rt": 0
+    },
+    {
+      "A": 469,
+      "passes": 538,
+      "percent": 87.174721,
+      "require_103": 1,
+      "rt": 1
+    },
+    {
+      "A": 685,
+      "passes": 799,
+      "percent": 85.732165,
+      "require_103": 1,
+      "rt": 0
+    }
+  ],
+  "slack_max": 55,
+  "slack_min": 9,
+  "strict": {
+    "continuous": {
+      "A_inflow": 57,
+      "A_start": 266
+    },
+    "entry_is_pass": 5,
+    "faces": {
+      "A_inflow": 104,
+      "A_start": 365,
+      "Other_inflow": 3,
+      "Other_start": 66,
+      "none": 12
+    },
+    "focus": 19137
+  },
+  "with_pass": 581
+}

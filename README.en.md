@@ -1,0 +1,85 @@
+# Boundary crossings and coalescence in Collatz trajectories
+
+[日本語](README.md) · [Eight-study overview](connections/Collatz-connections-en.pdf) · [Unit runs](unit-runs/Unit-runs-en.pdf) · [Mathematical note](unit-runs/Research-note.md) · [Reproduction](REPRODUCE.md)
+
+**How much of a recurring pattern comes from different starts sharing the same path?** In a catalogue of 550 starts, 538 cross a specified boundary. Of these, 469 crossings end with three consecutive blocks of length one. All 469 use just two integer edges.
+
+Following those edges to 103 leads to a second question. A simple inverse-tree model predicts the combined share of the two branches to within 0.009 percentage points at ten billion starts. Its errors on the individual branches exceed five points each. This repository gives the integer arguments, finite counts and comparisons behind both observations. The Collatz conjecture and the limiting numerical value of the share remain open here.
+
+## What counts as a crossing?
+
+Use $T(x)=x/2$ on even inputs and $T(x)=(3x+1)/2$ on odd inputs. Stop at the first 1. One block from an odd state $x$ ends at the next odd state and has length $k=\nu_2(3x+1)$. An even start contributes its initial halvings as one block. This convention is called `original_n_strict`.
+
+At a block boundary let $R$ be the remaining number of shortcut steps to 1. Count a start once if a block goes from $64\le R\le95$ to $32\le R-k\le63$. **Pattern A** requires the last three lengths, including the crossing, to be $(1,1,1)$. For instance, 47 and 757 both reach 71 and continue through 107 to 161. The lengths are $(1,1,1)$ from 47 and $(5,1,1)$ from 757. The crossing edge alone cannot identify the pattern.
+
+## What the eight studies share
+
+The [pinned source list](connections/repositories.csv) and [input hashes](connections/inputs/provenance.csv) let readers identify the exact records used in the [cross-study report](connections/README.md). A worked example follows **2289 → 1717 → 161** as the remaining time drops from 70 to 68 and then to 63.
+
+| Studies | Reproducible connection |
+|---|---|
+| 01 block diagnostics and 05 coordinate audit | The [conditional rate difference](connections/results/rates.csv) agrees under the upper-bound escape convention. This convention has a different endpoint from first arrival at 1. |
+| 05 and 08 first passes | [Nine files](connections/inputs/identical_files.csv) are byte-identical. The catalogue contains 593 segments from 550 distinct starts. |
+| 08 and 07 waiting hall | All [538 crossings](connections/results/pass_to_hall.csv) match by start and event position. |
+| 07 and 06 boundary geometry | Replaying 2,750 starts recovers 76,530 events, including [228 skips and 47 matched controls](unit-runs/results/shape_pass_275.csv). |
+| 07 and 02 prefix descriptors | 74,116 event keys match. The [prefix comparison](connections/results/prefix_groups.csv) uses 532 events from 22 starts. |
+| 06 and 03 conditioned states | All [50 selected pairs](connections/inputs/03_pairs.csv) occur among 210 candidates. Only four controls recur across the pairs. |
+| 03 and 04 co-change bundles | Frequencies agree on all 22 transition keys. [Five of 198 feature flags](state-audit/flag-review.csv) differ across four keys representing 45 observations. [Both classifications](connections/results/bundle_comparison.csv) are retained. |
+
+Shared trajectories limit independence. Some state labels use future information. The later observations leave the mechanism behind the original block discrepancy unresolved.
+
+## From the catalogue to two edges
+
+The [RT550 note](rt550/RT550-Note.md) re-enumerates the finite benchmark of [Rozier and Terracol](https://arxiv.org/abs/2502.00948v5). Among crossings, the catalogue has 469 A cases out of 538, versus 699 out of 1,044 for the other starts from 3 to 4,614. Requiring a visit to 103 changes the latter fraction to 685/799. The gap drops from +20.221 to +1.443 percentage points. It becomes −2.690 when conditioning on 91. These are [retrospective comparisons](unit-runs/results/gates.csv).
+
+**Integer argument.** A unit crossing must go from 64 to 63. An odd unit step into $y$ satisfies $y+1=3(x+1)/2$. The maximum run ending at an odd landing with 63 steps left is $1+\nu_3(y+1)$, including the possible initial even block. Hence A is possible exactly when $9\mid y+1$. The odd states seven steps before 103 are 161, 485 and 1461. Only the first two qualify.
+
+| Route | Exceptional initial block | Catalogue A count |
+|---|---|---:|
+| 47 → 71 → **107 → 161** | 142 → 71 | 358 |
+| 143 → 215 → **323 → 485** | 430 → 215 | 111 |
+
+The two edges still suffice for a visit to 175. A visit to 263 permits four. Through 103, five or more units occur exactly for $63\cdot2^a$ with integer $a\ge0$, and for 62 and 190. Only 126 attains six. See the [proof](unit-runs/Research-note.md) and [local inverse lists](unit-runs/results/local_inverse.csv).
+
+**Finite computer-assisted result.** With no visit condition, two [inverse enumerations](unit-runs/results/census.csv) give 12,474,275 odd landings at remaining time 63 and 1,386,952 possible A edges. The maximum run at this boundary is 16, attained only by [710,491,111,422](unit-runs/results/witnesses.csv). A separate [forward scan](unit-runs/results/scale.csv) through ten million finds 9,593 A edges, with 89.81% of A starts using the two above.
+
+## What cancels at 103?
+
+Write $B_N(r)$ for the number of starts in $[3,N]$ visiting $r$. The tree of 103 splits into 15 intermediate points and 12 disjoint branches. For the strict crossing count, add the two exceptional starts to the numerator when in range. Remove starts too close to 1 and any paths skipping the whole band from the denominator. See the [finite identities](boundary103/Collatz103-ja.md) in Japanese.
+
+| Upper cutoff | Crossings through 103 | A cases | A share | Observed minus mod 9 estimate, pp |
+|---:|---:|---:|---:|---:|
+| 10⁶ | 305,695 | 261,575 | 85.567314% | +0.195748 |
+| 10⁷ | 3,051,439 | 2,606,383 | 85.414881% | +0.043315 |
+| 10⁸ | 30,466,308 | 26,013,397 | 85.384146% | +0.012580 |
+| 10⁹ | 304,516,032 | 259,947,327 | 85.364086% | −0.007480 |
+| 10¹⁰ | 3,045,402,097 | 2,599,644,586 | **85.362934%** | **−0.008632** |
+
+An odd predecessor $(2^e r-1)/3$ is integral and can branch to another odd predecessor exactly when $2^e r\equiv4,7\pmod 9$. Summing $3/(2^e r)$ over those positive exponents and allowing for the skip correction gives **85.371566%**. Treating these weights as proxies for visit counts is a modeling assumption.
+
+![At ten billion, branch 47 contributes minus 5.425282 points, branch 143 plus 5.416650, leaving minus 0.008632.](figures/cancellation.svg)
+
+The subtree of 6101 contributes **+5.588747 points** within branch 143. Of 178,418,338 starts reaching 6101, 169,028,608 also visit 10844. Removing the 6101 subtree from both numerators and denominators widens the gap to −0.879943 points. Raising the inverse path cutoff from 10,843 to 10,844 exposes 74 more interior nodes and changes the estimated 6101 share from 1.149% to 5.840%. The observed total stays fixed. The cutoff was identified after inspecting the data.
+
+[Branch counts](cancellation103/parts.csv) · [Totals](cancellation103/summary.csv) · [Cutoff sensitivity](cancellation103/heights.csv) · [Detailed derivation in Japanese](cancellation103/README-ja.md)
+
+## Does the same local structure force cancellation?
+
+For $t=0,\ldots,2187$, the two roots $47+18432t$ and $143+55296t$ merge after ten steps at $103+39366t$. The family comparison uses the raw sum of the twelve branch counts. At $t=0$ and $N=10^{10}$ the raw fraction is **2,599,644,584 / 3,045,402,118**. The strict fraction above adds two starts to the numerator and adjusts the denominator by $15-36$ at this cutoff.
+
+Let $u,v$ be the two observed shares minus their model shares, both normalized over the twelve roots. Rank by increasing $E=|u+v|/(|u|+|v|)$. At $t=2$ both differences are negative and $E=1$ at ten billion. The common affine relation and shallow branching structure alone do not force cancellation.
+
+- At cutoffs of 1, 2, 5 and 10 billion, 103 ranks [4th, 1st, 4th and 4th](family-study/family/comparison.csv) out of 2,188.
+- Its [maximum E across the four cutoffs](family-study/family/persistence.csv) is 0.001188, the smallest in the family. The next is 0.008666 at $t=945$. It also ranks first for [four disjoint intervals](family-study/family/interval-worst.csv).
+- At equal visit counts of 100, 300 and 1,000, the same worst-case comparison ranks 103 [866th of 2,188](family-study/family/robustness.csv). The fixed-cutoff ranking depends on sample sizes and gives no probability of chance cancellation.
+
+## Reproduce
+
+[Download the repository ZIP](https://github.com/Riku-Tono/collatz-conjecture/archive/refs/heads/main.zip) and run from the extracted root with CPython 3.13. The offline checks use only the standard library.
+
+```console
+python -X utf8 -B reproduce.py
+python -X utf8 -B reproduce.py --full
+```
+
+The full Python check includes the inverse census and forward scans through ten million. It reads the saved ten-billion counts. [Reproduction instructions](REPRODUCE.md) also cover the separate raw rescans. The limiting identities in the earlier note depend on external density results. The finite checks give no certified numerical error bound for the limit. Each source retains its original attribution and terms. No blanket license is assigned here.

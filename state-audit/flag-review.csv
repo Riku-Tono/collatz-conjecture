@@ -1,0 +1,6 @@
+basin,arrow,source,target,observations,feature,reported,recomputed
+B001,A001,S017,S012,40,front,1,0
+B001,A001,S017,S012,40,chain_status,1,0
+B001,A004,S021,S012,2,chain_status,1,0
+B001,A005,S023,S012,2,chain_status,1,0
+B001,A006,S020,S012,1,chain_status,1,0

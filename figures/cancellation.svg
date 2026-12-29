@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="352"
+     viewBox="0 0 800 352" role="img" aria-labelledby="title desc">
+  <title id="title">At 103, the two branch errors nearly cancel</title>
+  <desc id="desc">For starts from 3 through 10,000,000,000 crossing the specified boundary via 103,
+  the observed share minus the mod 9 estimate is −5.425282 percentage points
+  for branch 47 and +5.416650 for branch 143. The combined difference is
+  −0.008632 percentage points, marked by a dot near zero.</desc>
+  <rect width="800" height="352" fill="#fff"/>
+  <g font-family="Arial, Liberation Sans, sans-serif" fill="#132e42">
+    <text x="24" y="41" font-size="30" font-weight="bold">At 103, the two branch errors nearly cancel</text>
+    <text x="24" y="73" font-size="20" fill="#42576a">Observed minus modeled share in percentage points  ·  N = 10¹⁰</text>
+    <rect x="12" y="246" width="776" height="56" rx="6" fill="#edf3f6"/>
+    <path d="M172 118V293" stroke="#c5d2db" stroke-width="1"/>
+    <text x="172" y="109" text-anchor="middle" font-size="19" fill="#42576a">−6</text>
+    <path d="M271 118V293" stroke="#c5d2db" stroke-width="1"/>
+    <text x="271" y="109" text-anchor="middle" font-size="19" fill="#42576a">−3</text>
+    <path d="M370 118V293" stroke="#63798b" stroke-width="2"/>
+    <text x="370" y="109" text-anchor="middle" font-size="19" fill="#42576a">0</text>
+    <path d="M469 118V293" stroke="#c5d2db" stroke-width="1"/>
+    <text x="469" y="109" text-anchor="middle" font-size="19" fill="#42576a">+3</text>
+    <path d="M568 118V293" stroke="#c5d2db" stroke-width="1"/>
+    <text x="568" y="109" text-anchor="middle" font-size="19" fill="#42576a">+6</text>
+    <g fill="#b7411b" font-weight="bold">
+      <text x="24" y="156" font-size="22">Branch 47</text>
+      <rect x="190.966" y="131" width="179.034" height="34"/>
+      <text x="775" y="157" font-size="26" text-anchor="end">−5.425282</text>
+    </g>
+    <g fill="#00766b" font-weight="bold">
+      <text x="24" y="219" font-size="22">Branch 143</text>
+      <rect x="370.000" y="194" width="178.749" height="34"/>
+      <text x="775" y="220" font-size="26" text-anchor="end">+5.416650</text>
+    </g>
+    <g fill="#132e42" font-weight="bold">
+      <text x="24" y="282" font-size="22">Combined</text>
+      <circle cx="369.715" cy="274" r="6"/>
+      <text x="775" y="283" font-size="26" text-anchor="end">−0.008632</text>
+    </g>
+    <text x="24" y="334" font-size="20">Observed A rate <tspan font-weight="bold">85.362934%</tspan></text>
+    <text x="775" y="334" text-anchor="end" font-size="20">Mod 9 estimate <tspan font-weight="bold">85.371566%</tspan></text>
+  </g>
+</svg>

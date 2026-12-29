@@ -1,0 +1,6 @@
+basin,x,y,feature,at_x,at_y,reported_04,direct,arrow_observations
+B001,S017,S012,front,lower_edge_front,lower_edge_front,1,0,40
+B001,S017,S012,chain_status,avoid_then_caught,avoid_then_caught,1,0,40
+B001,S021,S012,chain_status,avoid_then_caught,avoid_then_caught,1,0,2
+B001,S023,S012,chain_status,avoid_then_caught,avoid_then_caught,1,0,2
+B001,S020,S012,chain_status,avoid_then_caught,avoid_then_caught,1,0,1

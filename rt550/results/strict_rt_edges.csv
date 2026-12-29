@@ -1,0 +1,17 @@
+source,target,face,count
+107,161,A_inflow,91
+107,161,A_start,267
+107,161,Other_inflow,2
+107,161,Other_start,31
+322,161,Other_start,1
+323,485,A_inflow,13
+323,485,A_start,98
+323,485,Other_start,14
+429,161,Other_start,2
+644,161,Other_start,1
+645,121,Other_start,1
+973,365,Other_start,6
+1717,161,Other_start,2
+3893,365,Other_inflow,1
+3893,365,Other_start,7
+6869,161,Other_start,1

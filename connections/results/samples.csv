@@ -1,0 +1,6 @@
+sample,starts,starts_in_hall,events,miss,shape_controls
+Sample_A_baseline,550,545,19137,3,1
+Sample_B_next_range_550,550,431,10071,31,1
+Sample_C_higher_range_550,550,517,12207,60,9
+Sample_D_random_550,550,546,18095,79,17
+Sample_E_stratified_550,550,450,17020,55,19

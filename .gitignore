@@ -1,0 +1,12 @@
+# Local notes, intermediate runs and bundles
+/log/
+/scratch_controls/
+/_integration/
+*.zip
+*.zip.sha256
+*.zip.sha256.txt
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
