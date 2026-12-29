@@ -1,0 +1,9 @@
+# The two archived studies check input and result bytes, including line endings.
+* -text
+*.pdf binary
+*.bin binary
+*.md whitespace=-blank-at-eol,cr-at-eol
+*.csv whitespace=cr-at-eol
+*.py whitespace=cr-at-eol
+*.ps1 whitespace=cr-at-eol
+*.cs whitespace=cr-at-eol
