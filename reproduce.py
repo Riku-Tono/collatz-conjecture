@@ -162,12 +162,22 @@ def regenerate(temp, full):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--full", action="store_true",
-                        help="include depth-63 enumerations, 10^7 checks, family tables and the bounded odd-step counts")
-    full = parser.parse_args().full
+                        help="include depth-63 enumerations, 10^7 checks, family tables, bounded odd-step counts and all 332 weighted sums")
+    parser.add_argument("--frequency53", action="store_true",
+                        help="run only the inverse, congruence, projection, pairing and merger checks")
+    args = parser.parse_args()
+    full = args.full
     if not __debug__ or sys.version_info < (3, 10):
         raise SystemExit("Use Python 3.10+ without -O or PYTHONOPTIMIZE")
     start = monotonic()
     verify_manifest()
+    for chapter in ("inverse53", "residual103", "projection53", "pairing53", "merge263"):
+        options = ["--full"] if full and chapter == "pairing53" else []
+        print(run(ROOT / chapter, "check.py", *options).strip(), flush=True)
+    if args.frequency53:
+        print(f"PASS (frequency53, {'full' if full else 'quick'}, {monotonic()-start:.1f}s). "
+              "The fixed-grid scan and projection use saved integer data.")
+        return
     check_links.main()
     state_audit()
     run(ROOT / "connections", "verify.py")

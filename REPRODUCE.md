@@ -2,7 +2,26 @@
 
 [Research overview](README.md) · [Source revisions](studies/connections/repositories.csv) · [Citation metadata](CITATION.cff) · [Licenses](LICENSE.md)
 
-Extract the archive and open a terminal in the folder containing `reproduce.py`. The checks below use only the Python standard library. The tested environment is Windows with CPython 3.13. PowerShell 7.4 or later is needed only for the separate raw counts. Keep assertions enabled and preserve file line endings.
+Run from the folder containing `reproduce.py` in this checkout or in the [current source ZIP](https://github.com/Riku-Tono/collatz-conjecture/archive/refs/heads/main.zip). The archived v1.1.0 release predates the five frequency-53 chapters. The checks below use only the Python standard library. The tested environment is Windows with CPython 3.13. PowerShell 7.4 or later is needed only for the separate raw counts. Keep assertions enabled and preserve file line endings.
+
+## Check just the five frequency-53 chapters
+
+~~~console
+python -X utf8 -B reproduce.py --frequency53
+python -X utf8 -B reproduce.py --frequency53 --full
+~~~
+
+Both modes run offline. The repository-wide commands below include these checks.
+
+| Chapter | Standard check |
+|---|---|
+| [Inverse sum](studies/inverse53/README.md) | Check the average's integer inequalities and parity words through depth 7. Recompute all 305 amplitude bounds from the 18,230 depth-32 preimages of 103. |
+| [Congruence error](studies/residual103/README.md) | Verify finite identities at depths 1–5. Reconstruct 288 visit counts from saved histograms for 103 and bound the one-step discrepancy and 143 frequencies. |
+| [Complex coefficient](studies/projection53/README.md) | Enclose the characteristic root and use 59,392 saved cells of integer moments to check the three terms at 103 and a bound for all real $2^{23}\le X\le2^{29}$. |
+| [Doubling chains](studies/pairing53/README.md) | Verify the maximum at 41, twelve rational identities and the interior bounds from the saved table for 332 targets. |
+| [Merger at 263](studies/merge263/README.md) | At $X=2^{23}$ recompute visits to seven targets, check addition at 263, compare lengths and enclose four angles. |
+
+Adding `--full` recomputes the weighted sums for 332 targets through 12,582,912, the difference between 71 and 103 and the overall cancellation bound for 103. Section 3 covers regeneration of the large histogram and moment files. Python checks finite statements. It does not verify asymptotic arguments or rebuild external formal proofs.
 
 ## 1. Check the archive and the shared observations
 
@@ -53,6 +72,20 @@ $ErrorActionPreference = 'Stop'
 $work = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N')))
 Copy-Item -Path ./studies/cancellation103/scan.ps1, ./studies/family/*.ps1, ./studies/family/*.cs -Destination $work
 ```
+
+### Integer data for the frequency-53 checks
+
+[Recompute the moments](studies/projection53/moments.ps1) from starts 32,769 through 805,306,368 and compare every row in memory. The [congruence scan](studies/residual103/scan.ps1) covers starts above 25 billion through 150 billion. Use a separate subdirectory of `$work` from the preceding block and compare the regenerated histogram by SHA-256.
+
+~~~powershell
+& ./studies/projection53/moments.ps1
+$defect = New-Item -ItemType Directory -Path (Join-Path $work 'residual103')
+Copy-Item -LiteralPath ./studies/residual103/scan.ps1 -Destination $defect.FullName
+& (Join-Path $defect.FullName 'scan.ps1') -Workers 3
+$old = Get-FileHash -LiteralPath ./studies/residual103/raw-50000000000.bin
+$new = Get-FileHash -LiteralPath (Join-Path $defect.FullName 'raw-50000000000.bin')
+if ($old.Hash -ne $new.Hash) { throw 'Histogram mismatch' }
+~~~
 
 ### Strict crossings at 103 through 100 billion
 

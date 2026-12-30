@@ -2,9 +2,28 @@
 
 [日本語の総説](README.md) · [English guide](../REPRODUCE.md) · [8件の固定版](../studies/connections/repositories.csv)
 
-[英語版の再現用ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.1.0/collatz-conjecture-v1.1.0-reproduction.zip) または GitHub の **Code → Download ZIP** を展開し、`reproduce.py` がある場所から実行する。動作確認環境は Windows、CPython 3.13、PowerShell 7.4 以降。Python 検算は標準ライブラリのみを使い、元の結果ファイルを上書きしない。`-O` や `PYTHONOPTIMIZE` で検査を無効にしないこと。
+この作業ツリーか、[GitHubの最新版](https://github.com/Riku-Tono/collatz-conjecture/archive/refs/heads/main.zip)を展開したフォルダーで、`reproduce.py` がある場所から実行する。[旧版の再現用ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.1.0/collatz-conjecture-v1.1.0-reproduction.zip)は v1.1.0 時点の内容で、周波数53の各章を含まない。動作確認環境は Windows、CPython 3.13、PowerShell 7.4 以降。Python 検算は標準ライブラリのみを使い、元の結果ファイルを上書きしない。`-O` や `PYTHONOPTIMIZE` で検査を無効にしないこと。
 
 再現用ZIPに含まれる `SHA256SUMS` は検算開始時に自動で照合する。
+
+## 周波数53の5章だけを検算する
+
+~~~console
+python -X utf8 -B reproduce.py --frequency53
+python -X utf8 -B reproduce.py --frequency53 --full
+~~~
+
+どちらもオフラインで実行できる。全体検算にも同じ処理が含まれる。
+
+| 章 | 通常の検算 |
+|---|---|
+| [逆像和](inverse53.md) | 標的平均の証明で使う整数不等式と深さ7までの偶奇語を検査。固定103の深さ32の18,230逆像から全305周波数の上下界を再計算。 |
+| [合同残差](residual103.md) | 深さ1〜5の有限恒等式を照合。固定した288区間の保存度数から103の訪問数を復元し、1手の残差と143周波数の振幅を検算。 |
+| [複素係数](projection53.md) | 特性根を囲い、保存された59,392区間の整数モーメントから103での3項と全実数 $2^{23}\le X\le2^{29}$ の誤差上界を確認。 |
+| [奇数ごとの相殺](pairing53.md) | 41の最大性、12件の有理数の恒等式、332標的の保存表から得る内部の残存率の上界を確認。 |
+| [263での合流](merge263.md) | $X=2^{23}$ で7標的への訪問を再計数。175と526の寄与が足し合わされること、長さの不等式、偏角4個を検算。 |
+
+`--full` では、相殺の章で12,582,912までを走査し、332標的の重み付き和、71と103の差、103の全体の残存率の評価も再計算する。合同残差と複素係数に使う大規模な元データは第3節で別途作り直せる。漸近評価の証明や外部定理の形式検証はPythonの検査範囲に含まない。
 
 ## 1　保存データと章間の照合 / Offline checks
 
@@ -49,6 +68,20 @@ $ErrorActionPreference = 'Stop'
 $work = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N')))
 Copy-Item -Path ./studies/cancellation103/scan.ps1, ./studies/family/*.ps1, ./studies/family/*.cs -Destination $work
 ```
+
+### 周波数53の検算に使う整数データ
+
+[整数モーメントの照合](../studies/projection53/moments.ps1)は32,769〜805,306,368の初期値を走査し、保存表と行ごとに比較する。[合同残差の走査](../studies/residual103/scan.ps1)は250億超から1,500億までを対象とする。直前の `$work` の下に専用のフォルダーを作り、生成したファイルのSHA-256を比較する。
+
+~~~powershell
+& ./studies/projection53/moments.ps1
+$defect = New-Item -ItemType Directory -Path (Join-Path $work 'residual103')
+Copy-Item -LiteralPath ./studies/residual103/scan.ps1 -Destination $defect.FullName
+& (Join-Path $defect.FullName 'scan.ps1') -Workers 3
+$old = Get-FileHash -LiteralPath ./studies/residual103/raw-50000000000.bin
+$new = Get-FileHash -LiteralPath (Join-Path $defect.FullName 'raw-50000000000.bin')
+if ($old.Hash -ne $new.Hash) { throw 'Histogram mismatch' }
+~~~
 
 ### 103経由の通過を1,000億まで再計数
 

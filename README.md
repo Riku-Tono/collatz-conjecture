@@ -1,14 +1,28 @@
 # Boundary crossings and coalescence in Collatz trajectories
 
-[Zenodo · v1.1.0 · DOI 10.5281/zenodo.25774843](https://doi.org/10.5281/zenodo.25774843) · [All versions on Zenodo](https://doi.org/10.5281/zenodo.25774842)
+[Archived version · Zenodo v1.1.0 · DOI 10.5281/zenodo.25774843](https://doi.org/10.5281/zenodo.25774843) · [All versions on Zenodo](https://doi.org/10.5281/zenodo.25774842)
 
-[日本語](ja/README.md) · [Download the reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.1.0/collatz-conjecture-v1.1.0-reproduction.zip) · [Reproduction guide](REPRODUCE.md) · [Citation](CITATION.cff) · [Licenses](LICENSE.md)
+[日本語](ja/README.md) · [Archived v1.1.0 ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.1.0/collatz-conjecture-v1.1.0-reproduction.zip) · [Reproduction guide](REPRODUCE.md) · [Citation](CITATION.cff) · [Licenses](LICENSE.md)
 
 **How much of a recurring pattern comes from different starts sharing the same path?** In a catalogue of 550 starts, 538 cross a specified boundary. Of these, 469 crossings end with at least three consecutive blocks of length one. All 469 use just two integer edges.
 
 Both edges lead to 103. We counted starts through **100 billion** that visit 103 and cross the same boundary. The pattern occurs in **25,988,128,361 of 30,447,224,495 crossings (85.354671%)**. The agreement with a modulo 9 model changes when we move the endpoints of the counting interval.
 
 **What survives a change of viewpoint?** Shifting the target in a related family preserves every inverse path with at most 16 odd steps. At 103, however, the fraction of crossings coming from complete paths with any fixed bound on odd steps tends to zero. Neither result determines the limiting pattern share or resolves the Collatz conjecture.
+
+## Frequency 53 and cancellation in the inverse tree
+
+**Why 53?** In logarithmic coordinates an odd inverse step shifts the leading phase by an almost whole number of turns at this frequency, since $53\log_2 3\approx84.003013$. What follows depends on the sum being measured.
+
+| Question | Result and evidence |
+|---|---|
+| [Which frequency dominates at a fixed depth?](studies/inverse53/README.md) | Among 1–305, 53 uniquely maximizes the modulus of the specified target average for every depth $J\ge32$. At 103 alone, the [amplitudes from all 18,230 depth-32 preimages](studies/inverse53/amplitudes.csv) put 5 first and 53 **44th**. |
+| [How large is the one-step error?](studies/residual103/README.md) | On one fixed grid the frequency-53 amplitude of the mod 3 discrepancy is below 1/28,000 of that of the visit rate. The [proof draft](studies/residual103/proof.md) gives a logarithmic bound and a [density argument](studies/residual103/density.md). |
+| [What persists at 103?](studies/projection53/README.md) | A complex coefficient at **53.007126…** cycles per doubling stays nonzero and within 3% of its initial value for every real $2^{23}\le X\le2^{29}$. |
+| [What cancels on a chain of doubles?](studies/pairing53/README.md) | Pairing the congruence term with the $+1$ correction leaves exactly one boundary weight. The largest individual correction at 103 comes from **41**. [Integer bounds](studies/pairing53/interior.csv) cover 332 targets. |
+| [What happens when two paths merge?](studies/merge263/README.md) | At $X=2^{23}$ the two coefficients entering 263 add exactly. Their sum is shorter than the contribution from 175 and longer than that from 526. |
+
+The depth sum, discrete amplitude and complex coefficient are different quantities. The last two chapters concern cancellation of complex weights. The earlier [branch analysis](studies/cancellation103/README.md) concerns errors in a modulo 9 estimate. The limit of the complex coefficient remains open.
 
 ## Reading guide
 
@@ -106,14 +120,14 @@ Put $c_t=103+39366t$ for integers $t\ge0$. Moving from $t$ to $t+2187$ adds $2\c
 
 ## Reproduce
 
-[Download the English reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.1.0/collatz-conjecture-v1.1.0-reproduction.zip) and run from the extracted root with CPython 3.13. The offline checks use only the standard library.
+Use this checkout or [download the current source](https://github.com/Riku-Tono/collatz-conjecture/archive/refs/heads/main.zip) and run from the root with CPython 3.13. The offline checks use only the standard library. The archived v1.1.0 ZIP and DOI predate the frequency-53 chapters.
 
 ```console
 python -X utf8 -B reproduce.py
 python -X utf8 -B reproduce.py --full
 ```
 
-The full Python check includes the inverse census and forward scans through ten million. It also regenerates the restricted counts through 100 billion for at most 16 odd steps. Unrestricted totals at the largest cutoffs come from archived scans. [Reproduction instructions](REPRODUCE.md) also cover the separate raw rescans. The limiting identities in the earlier note depend on external density results. The finite checks give no certified numerical error bound for the limit.
+For just the five frequency-53 chapters run `python -X utf8 -B reproduce.py --frequency53`. Add `--full` to regenerate the weighted sums for all 332 targets. The full Python check across the repository includes the inverse census and forward scans through ten million. It also regenerates the restricted counts through 100 billion for at most 16 odd steps. Unrestricted totals at the largest cutoffs come from archived scans. [Reproduction instructions](REPRODUCE.md) also cover the separate raw rescans. The limiting identities in the earlier note depend on external density results. The finite checks give no certified numerical error bound for the limit.
 
 ## Licenses
 
