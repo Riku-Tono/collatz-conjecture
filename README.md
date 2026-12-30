@@ -1,15 +1,19 @@
 # Boundary crossings and coalescence in Collatz trajectories
 
-[日本語](ja/README.md) · [Download the reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.1/collatz-conjecture-v1.0.1-reproduction.zip) · [Reproduction guide](REPRODUCE.md) · [Citation](CITATION.cff) · [Licenses](LICENSE.md)
+[日本語](ja/README.md) · [Download the reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.1.0/collatz-conjecture-v1.1.0-reproduction.zip) · [Reproduction guide](REPRODUCE.md) · [Citation](CITATION.cff) · [Licenses](LICENSE.md)
 
 **How much of a recurring pattern comes from different starts sharing the same path?** In a catalogue of 550 starts, 538 cross a specified boundary. Of these, 469 crossings end with at least three consecutive blocks of length one. All 469 use just two integer edges.
 
-Following those edges to 103 leads to a second question. A simple inverse-tree model predicts the combined share of the two branches to within 0.009 percentage points at ten billion starts. Its errors on the individual branches exceed five points each. This repository gives the integer arguments, finite counts and comparisons behind both observations. The Collatz conjecture and the limiting numerical value of the share remain open here.
+Both edges lead to 103. We counted starts through **100 billion** that visit 103 and cross the same boundary. The pattern occurs in **25,988,128,361 of 30,447,224,495 crossings (85.354671%)**. The agreement with a modulo 9 model changes when we move the endpoints of the counting interval.
+
+**What survives a change of viewpoint?** Shifting the target in a related family preserves every inverse path with at most 16 odd steps. At 103, however, the fraction of crossings coming from complete paths with any fixed bound on odd steps tends to zero. Neither result determines the limiting pattern share or resolves the Collatz conjecture.
 
 ## Reading guide
 
 | Question | Study | Additional material |
 |---|---|---|
+| How does agreement change across intervals? | [Ten windows through 100 billion](studies/windows103/README.md) | [Integer counts](studies/windows103/direct-100000000000.csv) |
+| What survives a shift by 2,187? | [Path congruence and the 17th odd step](studies/shift2187/README.md) | [Why a fixed bound accounts for a vanishing share](studies/fixed-depth/README.md) |
 | Which events recur across the eight studies? | [Cross-study report](studies/connections/README.md) | [Illustrated overview](studies/connections/Collatz-connections-en.pdf) · [State audit](studies/state-audit/README.md) |
 | Why do 469 crossings use two edges? | [RT550 benchmark](studies/rt550/RT550-Note.md) · [Unit runs](studies/unit-runs/README.md) | [Illustrated summary](studies/unit-runs/Unit-runs-en.pdf) · [Proofs](studies/unit-runs/Research-note.md) |
 | How close is the model at 103? | [Counting identities](studies/boundary103/README.md) · [Branch errors](studies/cancellation103/README.md) | [Measured counts and estimates](studies/cancellation103/summary.csv) |
@@ -62,15 +66,24 @@ Write $B_N(r)$ for the number of starts in $[3,N]$ visiting $r$. The tree of 103
 | 10⁷ | 3,051,439 | 2,606,383 | 85.414881% | +0.043315 |
 | 10⁸ | 30,466,308 | 26,013,397 | 85.384146% | +0.012580 |
 | 10⁹ | 304,516,032 | 259,947,327 | 85.364086% | −0.007480 |
-| 10¹⁰ | 3,045,402,097 | 2,599,644,586 | **85.362934%** | **−0.008632** |
+| 10¹⁰ | 3,045,402,097 | 2,599,644,586 | 85.362934% | −0.008632 |
+| 10¹¹ | 30,447,224,495 | 25,988,128,361 | **85.354671%** | **−0.016895** |
 
 An odd predecessor $(2^e r-1)/3$ is integral and can branch to another odd predecessor exactly when $2^e r\equiv4,7\pmod 9$. Summing $3/(2^e r)$ over those positive exponents and allowing for the skip correction gives **85.371566%**. Treating these weights as proxies for visit counts is a modeling assumption.
 
 ![At ten billion, branch 47 contributes minus 5.425282 points, branch 143 plus 5.416650, leaving minus 0.008632.](studies/figures/cancellation.svg)
 
-The subtree of 6101 contributes **+5.588747 points** within branch 143. Of 178,418,338 starts reaching 6101, 169,028,608 also visit 10844. Removing the 6101 subtree from both numerators and denominators widens the gap to −0.879943 points. Raising the inverse path cutoff from 10,843 to 10,844 exposes 74 more interior nodes and changes the estimated 6101 share from 1.149% to 5.840%. The observed total stays fixed. The cutoff was identified after inspecting the data.
+At **ten billion**, the subtree of 6101 contributes **+5.588747 points** within branch 143. Of 178,418,338 starts reaching 6101, 169,028,608 also visit 10844. Removing the 6101 subtree from both numerators and denominators widens the gap to −0.879943 points. Raising the inverse path cutoff from 10,843 to 10,844 exposes 74 more interior nodes and changes the estimated 6101 share from 1.149% to 5.840%. The observed total stays fixed. The cutoff was identified after inspecting the data.
 
 [Branch counts](studies/cancellation103/parts.csv) · [Totals](studies/cancellation103/summary.csv) · [Cutoff sensitivity](studies/cancellation103/heights.csv) · [Detailed derivation](studies/cancellation103/README.md)
+
+## How much does the observation window matter?
+
+Divide the starts into ten successive intervals of ten billion. In every interval the 47 branch falls below the model and the 143 branch exceeds it. The combined error changes sign. In the intervals **(60, 70]** and **(70, 80]** billion it is **−0.112400** and **+0.109967** percentage points. Pool the counts and it falls to **−0.001209** points. Each interval's weight is its number of qualifying crossings. We selected the pair after examining all ten intervals.
+
+![Ten disjoint intervals show errors on both sides of the modulo 9 estimate. Two adjacent errors almost cancel when pooled.](studies/figures/windows.svg)
+
+The [window analysis](studies/windows103/README.md) retains all ten intervals. These results concern 103. The family rankings below still use cutoffs through ten billion.
 
 ## Does the same local structure force cancellation?
 
@@ -82,16 +95,23 @@ Let $u,v$ be the two observed shares minus their model shares, both normalized o
 - Its [maximum E across the four cutoffs](studies/family/persistence.csv) is 0.001188, the smallest in the family. The next is 0.008666 at $t=945$. It also ranks first for [four disjoint intervals](studies/family/interval-worst.csv).
 - At equal visit counts of 100, 300 and 1,000, the same worst-case comparison ranks 103 [866th of 2,188](studies/family/robustness.csv). The fixed-cutoff ranking depends on sample sizes and gives no probability of chance cancellation.
 
+## Which paths survive a change of target?
+
+Put $c_t=103+39366t$ for integers $t\ge0$. Moving from $t$ to $t+2187$ adds $2\cdot3^{16}$ to the target. For any prescribed sequence of $L$ inverse steps with $m\le16$ odd predecessors, the sequence is valid at both targets or at neither. When valid, its starting integer increases by $2^{L+1}3^{16-m}$.
+
+- **Admissibility.** Given a valid prefix through the 16th odd step, a specified extension through the 17th works at exactly one of $t,t+2187,t+4374$. With the visit cutoff $30c_t$ and $t=0$ as the base, the three counts at exactly 17 odd steps are **33, 37 and 27**. [The congruence](studies/shift2187/README.md) accounts for all 97 paths and explains how the cutoff can exclude the partner of 3,088. This example counts visits without the crossing condition.
+- **Contribution to crossings.** At 103, fix any $K$. Among qualifying crossings, the fraction of starts taking at most $K$ odd steps before reaching 103 tends to zero as the starting bound grows. The result also holds within A. At $K=16$ and $N=10^{11}$ these paths account for **13,803,657 crossings (0.045336%)**. [The proof](studies/fixed-depth/README.md) bounds complete paths. Longer paths can share the same initial inverse steps.
+
 ## Reproduce
 
-[Download the English reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.1/collatz-conjecture-v1.0.1-reproduction.zip) and run from the extracted root with CPython 3.13. The offline checks use only the standard library.
+[Download the English reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.1.0/collatz-conjecture-v1.1.0-reproduction.zip) and run from the extracted root with CPython 3.13. The offline checks use only the standard library.
 
 ```console
 python -X utf8 -B reproduce.py
 python -X utf8 -B reproduce.py --full
 ```
 
-The full Python check includes the inverse census and forward scans through ten million. It reads the saved ten-billion counts. [Reproduction instructions](REPRODUCE.md) also cover the separate raw rescans. The limiting identities in the earlier note depend on external density results. The finite checks give no certified numerical error bound for the limit.
+The full Python check includes the inverse census and forward scans through ten million. It also regenerates the restricted counts through 100 billion for at most 16 odd steps. Unrestricted totals at the largest cutoffs come from archived scans. [Reproduction instructions](REPRODUCE.md) also cover the separate raw rescans. The limiting identities in the earlier note depend on external density results. The finite checks give no certified numerical error bound for the limit.
 
 ## Licenses
 

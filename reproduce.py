@@ -132,7 +132,13 @@ def regenerate(temp, full):
     figures.mkdir()
     shutil.copy2(ROOT / "figures/plot.py", figures)
     run(figures, "plot.py")
-    compare(ROOT / "figures", figures, "*.svg", 1)
+    windows = temp / "windows103"
+    windows.mkdir()
+    counts = "direct-100000000000.csv"
+    shutil.copy2(ROOT / "windows103" / counts, windows)
+    shutil.copy2(ROOT / "figures/windows.py", figures)
+    run(figures, "windows.py")
+    compare(ROOT / "figures", figures, "*.svg", 2)
 
     if full:
         family = temp / "family"
@@ -156,7 +162,7 @@ def regenerate(temp, full):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--full", action="store_true",
-                        help="include both depth-63 enumerations, 10^7 checks and all derived family tables")
+                        help="include depth-63 enumerations, 10^7 checks, family tables and the bounded odd-step counts")
     full = parser.parse_args().full
     if not __debug__ or sys.version_info < (3, 10):
         raise SystemExit("Use Python 3.10+ without -O or PYTHONOPTIMIZE")
@@ -167,10 +173,13 @@ def main():
     run(ROOT / "connections", "verify.py")
     print(run(ROOT / "unit-runs", "verify.py", *(["--full"] if full else [])).strip())
     run(ROOT / "boundary103", "verify.py", "1000000" if full else "100000")
+    print(run(ROOT / "shift2187", "check.py").strip())
+    print(run(ROOT / "windows103", "check.py").strip())
+    print(run(ROOT / "fixed-depth", "check.py", *(["--full"] if full else [])).strip())
     with TemporaryDirectory() as temp:
         regenerate(Path(temp), full)
     print(f"PASS ({'full' if full else 'quick'}, {monotonic()-start:.1f}s). "
-          "The 10^10 scans use saved counts. See REPRODUCE.md for raw rescans.")
+          "The large unrestricted scans use saved counts through 10^11. See REPRODUCE.md for raw rescans.")
 
 
 if __name__ == "__main__":

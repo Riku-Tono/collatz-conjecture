@@ -2,7 +2,7 @@
 
 [日本語の総説](README.md) · [English guide](../REPRODUCE.md) · [8件の固定版](../studies/connections/repositories.csv)
 
-[英語版の再現用ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.1/collatz-conjecture-v1.0.1-reproduction.zip) または GitHub の **Code → Download ZIP** を展開し、`reproduce.py` がある場所から実行する。動作確認環境は Windows、CPython 3.13、PowerShell 7。Python 検算は標準ライブラリのみを使い、元の結果ファイルを上書きしない。`-O` や `PYTHONOPTIMIZE` で検査を無効にしないこと。
+[英語版の再現用ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.1.0/collatz-conjecture-v1.1.0-reproduction.zip) または GitHub の **Code → Download ZIP** を展開し、`reproduce.py` がある場所から実行する。動作確認環境は Windows、CPython 3.13、PowerShell 7.4 以降。Python 検算は標準ライブラリのみを使い、元の結果ファイルを上書きしない。`-O` や `PYTHONOPTIMIZE` で検査を無効にしないこと。
 
 再現用ZIPに含まれる `SHA256SUMS` は検算開始時に自動で照合する。
 
@@ -17,6 +17,9 @@ python -X utf8 -B reproduce.py
 - [単位ブロック](../studies/unit-runs/verify.py)の軽量検算では8表を再生成する。最大例の選択には保存した全列挙表を使う。RT550は区間別の追加走査を除く6ファイルを再計算する。
 - [103の直接検算](../studies/boundary103/verify.py)と[訪問数の検算](../studies/cancellation103/analyze.py)を10万まで行う。保存済みの6つの訪問数ファイルから6表と[グラフ](../studies/figures/plot.py)を再生成する。
 - 2つの集計法で共通する12根×5上限の60個の訪問数を照合し、[整数族の生の件数](../studies/family/family.csv)から2,188組の累積・非重複区間の順位を有理数で再計算する。
+- [2,187の移動](shift2187.md)では103からの逆像と順方向の列挙を照合し、初期値3,088の例外と、奇数操作17回の97経路の割り当てを検査する。
+- [観測区間の比較](windows103.md)は10万まで直接追跡し、旧版と重なる5上限を照合する。保存した16上限の件数から10区間の比較と[図](../studies/figures/windows.svg)を再生成する。
+- [奇数操作の回数制限](fixed-depth.md)では、16回以下に限った10万までの順方向計数と逆像列挙を比較する。
 
 ## 2　全列挙と再集計 / Full Python checks
 
@@ -33,16 +36,29 @@ python -X utf8 -B reproduce.py --full
 | [Boundary 103](boundary103-guide.md) | 初期値100万まで、順方向のブロック判定と逆像分類を照合 |
 | [Cancellation](cancellation103.md) | 経路上限1億までの逆像重み、指数列、訪問数の分析を含む9表 |
 | [Family](family.md) | 1,000万まで730組×12根を別実装で再計算。保存した全2,188組の件数から7表を再生成 |
+| [奇数操作16回以下](fixed-depth.md) | 上限10万〜1,000億の5時点で、奇数逆像の列挙により通過数とA型数を再計算 |
+
+回数を制限しない100億と1,000億の総数には、どちらのPython検算も保存した件数を使う。
 
 ## 3　整数の全数走査 / Regenerate raw counts
 
-PowerShell 7 の `Add-Type` でC#をコンパイルする。以下の例は参照ファイルの上書きを避けるため、一時フォルダーに計数用のファイルを複製する。各ブロックを同じセッションで順に実行する。
+PowerShell 7.4 以降の `Add-Type` でC#をコンパイルする。以下の例は参照ファイルの上書きを避けるため、一時フォルダーに計数用のファイルを複製する。各ブロックを同じセッションで順に実行する。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 $work = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N')))
 Copy-Item -Path ./studies/cancellation103/scan.ps1, ./studies/family/*.ps1, ./studies/family/*.cs -Destination $work
 ```
+
+### 103経由の通過を1,000億まで再計数
+
+~~~powershell
+Copy-Item -LiteralPath ./studies/windows103/direct.ps1 -Destination $work
+& (Join-Path $work 'direct.ps1') -Workers 4
+python -X utf8 -B ./studies/windows103/check.py (Join-Path $work 'rerun-100000000000.csv')
+~~~
+
+[保存したCSV](../studies/windows103/direct-100000000000.csv)の16行すべての全列と照合する。[集計方法](windows103.md)に最初の23手の処理と区間の定義を記した。1,000億までの走査は103だけを対象とする。
 
 ### 103の訪問数 / Six visit files
 

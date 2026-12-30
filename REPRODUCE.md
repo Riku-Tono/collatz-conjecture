@@ -2,7 +2,7 @@
 
 [Research overview](README.md) · [Source revisions](studies/connections/repositories.csv) · [Citation metadata](CITATION.cff) · [Licenses](LICENSE.md)
 
-Extract the archive and open a terminal in the folder containing `reproduce.py`. The checks below use only the Python standard library. The tested environment is Windows with CPython 3.13. PowerShell 7 is needed only for the separate raw counts. Keep assertions enabled and preserve file line endings.
+Extract the archive and open a terminal in the folder containing `reproduce.py`. The checks below use only the Python standard library. The tested environment is Windows with CPython 3.13. PowerShell 7.4 or later is needed only for the separate raw counts. Keep assertions enabled and preserve file line endings.
 
 ## 1. Check the archive and the shared observations
 
@@ -19,6 +19,9 @@ The quick run works offline. It checks the following results.
 - The [unit-run check](studies/unit-runs/verify.py) rebuilds eight tables using the saved census for the maximum. The RT550 check regenerates six files.
 - [Boundary classification](studies/boundary103/verify.py) and [visit counts](studies/cancellation103/analyze.py) are checked directly through 100,000. Six saved visit files supply the counts for six derived tables and the [branch comparison](studies/figures/cancellation.svg).
 - Two counting methods agree on 12 roots at five common cutoffs. The runner recomputes the cumulative and disjoint-interval rankings of all 2,188 families from [integer counts](studies/family/family.csv) using exact fractions.
+- [The shift check](studies/shift2187/check.py) compares inverse words with an independent forward count at 103, tests the cutoff exception at 3,088 and assigns all 97 paths at the 17th odd step by congruence.
+- [The interval check](studies/windows103/check.py) replays starts through 100,000, checks five common cutoffs against the earlier scan, and recomputes the ten disjoint intervals from 16 saved rows. The runner regenerates [the chart](studies/figures/windows.svg).
+- [The fixed-depth check](studies/fixed-depth/check.py) compares direct and inverse counts for at most 16 odd steps through 100,000.
 
 To run only the cross-study checks, use `python -X utf8 -B studies/check_links.py`.
 
@@ -37,18 +40,29 @@ Allow several minutes. This includes the quick checks and adds the following com
 | [Boundary at 103](studies/boundary103/README.md) | Compare forward block classification with inverse classification through one million. |
 | [Cancellation](studies/cancellation103/README.md) | Recompute the inverse weights through a path cutoff of 100 million, the exponent sequences and the visit analyses. Compare nine tables. |
 | [Related families](studies/family/README.md) | Independently count visits through ten million for the twelve roots of each of 730 families. Rebuild seven tables for all 2,188 families from saved counts. |
+| [Bounded odd steps](studies/fixed-depth/README.md) | Recompute restricted crossings and A counts at five cutoffs through 100 billion by enumerating odd predecessors. |
 
-**Both Python modes use saved counts at ten billion.** The inverse census fixes the remaining time, while the forward scans bound the starting integer. These are different domains.
+**Both Python modes read saved unrestricted totals at ten billion and 100 billion.** The inverse census fixes the remaining time, while the forward scans bound the starting integer. These are different domains.
 
 ## 3. Regenerate the raw counts
 
-These CPU-intensive scans use PowerShell 7 and compile the supplied C# with `Add-Type`. Run the blocks in order in one session from the archive root. The first block copies the counting programs to a fresh temporary folder to protect the archived counts.
+These CPU-intensive scans use PowerShell 7.4 or later and compile the supplied C# with `Add-Type`. Run the blocks in order in one session from the archive root. The first block copies the counting programs to a fresh temporary folder to protect the archived counts.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 $work = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N')))
 Copy-Item -Path ./studies/cancellation103/scan.ps1, ./studies/family/*.ps1, ./studies/family/*.cs -Destination $work
 ```
+
+### Strict crossings at 103 through 100 billion
+
+~~~powershell
+Copy-Item -LiteralPath ./studies/windows103/direct.ps1 -Destination $work
+& (Join-Path $work 'direct.ps1') -Workers 4
+python -X utf8 -B ./studies/windows103/check.py (Join-Path $work 'rerun-100000000000.csv')
+~~~
+
+The comparison checks all 16 rows and every column against [the archived CSV](studies/windows103/direct-100000000000.csv). The [method and interval definitions](studies/windows103/README.md) explain the separate prefix count and the grouped 23-step maps. The larger cutoff applies only to 103.
 
 ### Six visit files through ten billion
 

@@ -20,7 +20,7 @@ The grants cover only rights that Riku Tono holds in these contributions. They a
 
 Suggested credit for the research materials in this release
 
-> Riku Tono (2026), [Boundary crossings and coalescence in Collatz trajectories, v1.0.1](https://github.com/Riku-Tono/collatz-conjecture/releases/tag/v1.0.1). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+> Riku Tono (2026), [Boundary crossings and coalescence in Collatz trajectories, v1.1.0](https://github.com/Riku-Tono/collatz-conjecture/releases/tag/v1.1.0). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 For an adaptation, add a short description of your changes. See [CITATION.cff](CITATION.cff) for citation metadata.
 

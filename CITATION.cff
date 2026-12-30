@@ -5,23 +5,23 @@ type: software
 authors:
   - family-names: Tono
     given-names: Riku
-version: "1.0.1"
+version: "1.1.0"
 repository-code: "https://github.com/Riku-Tono/collatz-conjecture"
-url: "https://github.com/Riku-Tono/collatz-conjecture/releases/tag/v1.0.1"
+url: "https://github.com/Riku-Tono/collatz-conjecture/releases/tag/v1.1.0"
 abstract: >-
-  How much of a recurring pattern in Collatz trajectories comes from
-  different starting integers sharing the same path? This study links
-  eight finite investigations by matching starts, events and state labels.
-  Of 538 boundary crossings in a catalogue of 550 starts, 469 end in at
-  least three consecutive unit blocks. All 469 use one of two edges.
-  Among starts from 3 to 10 billion that visit 103 and cross the boundary,
-  the measured share is 85.362934%. A modulo 9 model predicts 85.371566%.
-  The two branch errors exceed five percentage points each and almost
-  cancel. A comparison of 2,188 related inverse trees shows how the ranking
-  changes when visit counts are held fixed. The archive includes proofs
-  of finite identities, numerical tables, source references and scripts
-  for independent checks. The finite calculations do not establish the
-  limiting share or prove the Collatz conjecture.
+  Different starting integers can share a long stretch of a Collatz
+  trajectory. In a catalogue of 550 starts, 469 of 538 boundary crossings
+  end with three or more unit blocks. All 469 use just two edges. Among
+  starts from 3 through 100 billion that visit 103 and cross the specified
+  boundary, the same pattern occurs in 25,988,128,361 of 30,447,224,495
+  cases (85.354671%). Errors in a modulo 9 model partly cancel between
+  branches and between adjacent intervals. We give an exact congruence
+  for inverse paths when the parameter in 103 + 39366t shifts by 2187.
+  Paths with at most 16 odd inverse steps remain admissible under this
+  shift. At 103 the fraction of crossings with any fixed bound on the
+  number of odd steps before arrival tends to zero. These results leave
+  the limiting pattern share and the Collatz conjecture open. The archive
+  contains proofs, finite counts and programs for reproducing the checks.
 keywords:
   - Collatz conjecture
   - 3x+1 problem
