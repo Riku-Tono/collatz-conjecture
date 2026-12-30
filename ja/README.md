@@ -1,6 +1,6 @@
 # コラッツ軌道の境界と合流
 
-[English](../README.md) · [8研究の図解](Collatz-connections-ja.pdf) · [逆像の図解](Unit-runs-ja.pdf) · [整数族の図解](Collatz-family-ja.pdf) · [再現手順](REPRODUCE.md) · [単位ブロックの解説](unit-runs.md)
+[English](../README.md) · [8研究の図解](Collatz-connections-ja.pdf) · [逆像の図解](Unit-runs-ja.pdf) · [整数族の図解](Collatz-family-ja.pdf) · [再現手順](REPRODUCE.md) · [ライセンス](../LICENSE.md) · [単位ブロックの解説](unit-runs.md)
 
 **異なる初期値から出発した軌道が同じ整数に合流すると、境界を通るときの統計はどう変わるか。** 既存の8研究を共通の通過記録で結び、103を通る軌道の逆像をたどった。
 
@@ -119,7 +119,7 @@ $a_t=47+18432t$、 $b_t=143+55296t$ は10ステップ後に $c_t=103+39366t$ で
 
 日本語の解説と図解はこの `ja/` にまとめた。日本語資料も一緒に取得する場合は GitHub の **Code → Download ZIP** を使う。
 
-[英語版の再現用ZIPをダウンロード](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.0/collatz-conjecture-v1.0.0-reproduction.zip)して展開し、ルートで次を実行する。CPython 3.13、標準ライブラリのみ。
+[英語版の再現用ZIPをダウンロード](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.1/collatz-conjecture-v1.0.1-reproduction.zip)して展開し、ルートで次を実行する。CPython 3.13、標準ライブラリのみ。
 
 ```console
 python -X utf8 -B reproduce.py
@@ -128,4 +128,8 @@ python -X utf8 -B reproduce.py --full
 
 通常版は章をまたぐ照合と短い再計算、`--full` は深さ63の全列挙、1,000万までの走査、整数族の再集計も行う。**100億までの生の再走査は別手順**。[所要処理と実行方法](REPRODUCE.md)にPowerShell 7のコマンドを示した。
 
-[自然密度を仮定した極限式](boundary103.md)は外部の結果に依存する。今回の有限計算からは極限での誤差幅も、2本のずれがどこまで相殺し続けるかも決まらない。各研究の出典と権利表示はそれぞれの資料を参照。統合版で一括のライセンスは設定していない。
+[自然密度を仮定した極限式](boundary103.md)は外部の結果に依存する。今回の有限計算からは極限での誤差幅も、2本のずれがどこまで相殺し続けるかも決まらない。
+
+## 7　ライセンス
+
+Riku Tono が作成した**独自のソースコード**には [MIT License](../LICENSE-MIT.txt) を、**独自の研究ノート・解説・図表・派生データ**には [CC BY 4.0](../LICENSE-CC-BY-4.0.txt) を適用する。日本語版と英語版で扱いは同じ。原典から抜き出した記録と第三者の資料には、それぞれ元の条件が適用される。[適用範囲と出典の示し方](../LICENSE.md)に詳細を記した。

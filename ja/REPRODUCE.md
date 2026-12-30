@@ -2,7 +2,7 @@
 
 [日本語の総説](README.md) · [English guide](../REPRODUCE.md) · [8件の固定版](../studies/connections/repositories.csv)
 
-[英語版の再現用ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.0/collatz-conjecture-v1.0.0-reproduction.zip) または GitHub の **Code → Download ZIP** を展開し、`reproduce.py` がある場所から実行する。動作確認環境は Windows、CPython 3.13、PowerShell 7。Python 検算は標準ライブラリのみを使い、元の結果ファイルを上書きしない。`-O` や `PYTHONOPTIMIZE` で検査を無効にしないこと。
+[英語版の再現用ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.1/collatz-conjecture-v1.0.1-reproduction.zip) または GitHub の **Code → Download ZIP** を展開し、`reproduce.py` がある場所から実行する。動作確認環境は Windows、CPython 3.13、PowerShell 7。Python 検算は標準ライブラリのみを使い、元の結果ファイルを上書きしない。`-O` や `PYTHONOPTIMIZE` で検査を無効にしないこと。
 
 再現用ZIPに含まれる `SHA256SUMS` は検算開始時に自動で照合する。
 

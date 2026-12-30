@@ -1,6 +1,6 @@
 # Boundary crossings and coalescence in Collatz trajectories
 
-[日本語](ja/README.md) · [Download the reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.0/collatz-conjecture-v1.0.0-reproduction.zip) · [Reproduction guide](REPRODUCE.md) · [Citation](CITATION.cff)
+[日本語](ja/README.md) · [Download the reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.1/collatz-conjecture-v1.0.1-reproduction.zip) · [Reproduction guide](REPRODUCE.md) · [Citation](CITATION.cff) · [Licenses](LICENSE.md)
 
 **How much of a recurring pattern comes from different starts sharing the same path?** In a catalogue of 550 starts, 538 cross a specified boundary. Of these, 469 crossings end with at least three consecutive blocks of length one. All 469 use just two integer edges.
 
@@ -84,11 +84,15 @@ Let $u,v$ be the two observed shares minus their model shares, both normalized o
 
 ## Reproduce
 
-[Download the English reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.0/collatz-conjecture-v1.0.0-reproduction.zip) and run from the extracted root with CPython 3.13. The offline checks use only the standard library.
+[Download the English reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.1/collatz-conjecture-v1.0.1-reproduction.zip) and run from the extracted root with CPython 3.13. The offline checks use only the standard library.
 
 ```console
 python -X utf8 -B reproduce.py
 python -X utf8 -B reproduce.py --full
 ```
 
-The full Python check includes the inverse census and forward scans through ten million. It reads the saved ten-billion counts. [Reproduction instructions](REPRODUCE.md) also cover the separate raw rescans. The limiting identities in the earlier note depend on external density results. The finite checks give no certified numerical error bound for the limit. Each source retains its original attribution and terms. No blanket license is assigned here.
+The full Python check includes the inverse census and forward scans through ten million. It reads the saved ten-billion counts. [Reproduction instructions](REPRODUCE.md) also cover the separate raw rescans. The limiting identities in the earlier note depend on external density results. The finite checks give no certified numerical error bound for the limit.
+
+## Licenses
+
+Riku Tono licenses the **original source code** under the [MIT License](LICENSE-MIT.txt) and the **original research notes, documentation, figures and derived datasets** under [CC BY 4.0](LICENSE-CC-BY-4.0.txt). Source records and third-party materials retain their own terms. See [Licenses and attribution](LICENSE.md) for the scope of each license, the benchmark sources and a suggested credit.

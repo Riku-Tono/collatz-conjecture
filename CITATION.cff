@@ -1,13 +1,13 @@
 cff-version: 1.2.0
-message: "Please cite this version if you use the code, tables or research notes."
+message: "Please cite this version if you use the code, tables or research notes. See LICENSE.md for MIT (original code) and CC BY 4.0 (original research materials and derived data)."
 title: "Boundary crossings and coalescence in Collatz trajectories"
 type: software
 authors:
   - family-names: Tono
     given-names: Riku
-version: "1.0.0"
+version: "1.0.1"
 repository-code: "https://github.com/Riku-Tono/collatz-conjecture"
-url: "https://github.com/Riku-Tono/collatz-conjecture/releases/tag/v1.0.0"
+url: "https://github.com/Riku-Tono/collatz-conjecture/releases/tag/v1.0.1"
 abstract: >-
   How much of a recurring pattern in Collatz trajectories comes from
   different starting integers sharing the same path? This study links

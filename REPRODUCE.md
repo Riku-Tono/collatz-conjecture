@@ -1,6 +1,6 @@
 # Reproducing the results
 
-[Research overview](README.md) · [Source revisions](studies/connections/repositories.csv) · [Citation metadata](CITATION.cff)
+[Research overview](README.md) · [Source revisions](studies/connections/repositories.csv) · [Citation metadata](CITATION.cff) · [Licenses](LICENSE.md)
 
 Extract the archive and open a terminal in the folder containing `reproduce.py`. The checks below use only the Python standard library. The tested environment is Windows with CPython 3.13. PowerShell 7 is needed only for the separate raw counts. Keep assertions enabled and preserve file line endings.
 
