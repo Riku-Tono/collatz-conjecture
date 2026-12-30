@@ -1,5 +1,7 @@
 # コラッツ軌道の境界と合流
 
+[Zenodo · v1.1.0 · DOI 10.5281/zenodo.25774843](https://doi.org/10.5281/zenodo.25774843) · [全バージョン共通の DOI](https://doi.org/10.5281/zenodo.25774842)
+
 [English](../README.md) · [8研究の図解](Collatz-connections-ja.pdf) · [逆像の図解](Unit-runs-ja.pdf) · [整数族の図解](Collatz-family-ja.pdf) · [再現手順](REPRODUCE.md) · [ライセンス](../LICENSE.md) · [単位ブロックの解説](unit-runs.md)
 
 **異なる初期値から出発した軌道が同じ整数に合流すると、境界を通るときの統計はどう変わるか。** 既存の8研究を共通の通過記録で結び、103を通る軌道の逆像をたどった。

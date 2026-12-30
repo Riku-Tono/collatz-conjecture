@@ -6,6 +6,8 @@ authors:
   - family-names: Tono
     given-names: Riku
 version: "1.1.0"
+date-released: 2026-12-30
+doi: "10.5281/zenodo.25774843"
 repository-code: "https://github.com/Riku-Tono/collatz-conjecture"
 url: "https://github.com/Riku-Tono/collatz-conjecture/releases/tag/v1.1.0"
 abstract: >-
