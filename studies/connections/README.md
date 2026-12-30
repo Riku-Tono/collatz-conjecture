@@ -3,7 +3,7 @@
 **Shared events, stopping rules and state labels in finite trajectories**  
 Riku Tono · v1.0.0 · Research report with verification data and code
 
-[English report](Collatz-connections-en.pdf) · [日本語版](Collatz-connections-ja.pdf) · [日本語の案内](README.ja.md) · [Pinned sources](repositories.csv)
+[English report](Collatz-connections-en.pdf) · [Pinned sources](repositories.csv)
 
 The same step can be a first crossing, a skip over an exit layer and part of a paired state sequence. For example, the path from **2289** begins 2289 → 1717 → 161. The second move has five divisions by two. Its remaining sum drops from 68 to 63. This one event is identifiable in studies 08, 07 and 06. The start appears in the benchmark in 05 and the pair TW0048 in 03. Its state transition also contributes to the B001 tally in 04.
 
@@ -27,13 +27,13 @@ The first two links describe a baseline and its reuse. The remaining links are j
 
 ## Reproduce the cross-checks
 
-Extract the entire ZIP. From the directory containing this file run the following with CPython 3.13, the tested interpreter series. Only the standard library is needed.
+From the studies/connections directory in the extracted package, run the following with CPython 3.13, the tested interpreter series. Only the standard library is needed.
 
 ```console
 python verify.py
 ```
 
-The default check is offline. It verifies SHA-256 for the listed package files, recomputes the seven result tables in a temporary directory and compares them byte for byte. A successful run ends with a summary including **4 known label discrepancies retained**. A mismatch raises an error. The check neither overwrites the references nor executes any upstream code.
+The default check is offline. It verifies SHA-256 for the listed English chapter files, recomputes the seven result tables in a temporary directory and compares them byte for byte. A successful run ends with a summary including **4 known label discrepancies retained**. A mismatch raises an error. The check neither overwrites the references nor executes any upstream code.
 
 An optional second check requires network access to GitHub.
 

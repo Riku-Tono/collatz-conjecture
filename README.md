@@ -1,129 +1,94 @@
-# コラッツ軌道の境界と合流
+# Boundary crossings and coalescence in Collatz trajectories
 
-[English](README.en.md) · [8研究の図解](connections/Collatz-connections-ja.pdf) · [逆像の図解](unit-runs/Unit-runs-ja.pdf) · [整数族の図解](family-study/family/Collatz-family-ja.pdf) · [再現手順](REPRODUCE.md)
+[日本語](ja/README.md) · [Download the reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.0/collatz-conjecture-v1.0.0-reproduction.zip) · [Reproduction guide](REPRODUCE.md) · [Citation](CITATION.cff)
 
-**異なる初期値から出発した軌道が同じ整数に合流すると、境界を通るときの統計はどう変わるか。** 既存の8研究を共通の通過記録で結び、103を通る軌道の逆像をたどった。
+**How much of a recurring pattern comes from different starts sharing the same path?** In a catalogue of 550 starts, 538 cross a specified boundary. Of these, 469 crossings end with at least three consecutive blocks of length one. All 469 use just two integer edges.
 
-- 既知の550初期値のうち538個が対象の境界を通る。直前から長さ1のブロックが3回以上続く **A型は469件**。その全件が **107 → 161** と **323 → 485** の2本に集まる。
-- 対象を **3から100億までの全整数** に広げ、103を通って境界を越えるものに絞ると、A型は **2,599,644,586 / 3,045,402,097 = 85.362934%**。法9の近似との差は −0.008632 ポイント。枝ごとに見ると約5.4ポイントずつ逆向きにずれている。
-- 同じ合流構造を持つ **2,188組** で比較すると、103の相殺は100億の時点で4位、4時点のうち最も相殺が弱い値で比べると1位。通過件数をそろえると順位が変わる。
+Following those edges to 103 leads to a second question. A simple inverse-tree model predicts the combined share of the two branches to within 0.009 percentage points at ten billion starts. Its errors on the individual branches exceed five points each. This repository gives the integer arguments, finite counts and comparisons behind both observations. The Collatz conjecture and the limiting numerical value of the share remain open here.
 
-ここで示すのは、指定した境界に関する整数の性質と有限範囲の計算結果である。**コラッツ予想の真偽、A型率の極限値、相殺が生じる確率は未確定**。
+## Reading guide
 
-## 1　同じ通過をどう数えるか
-
-短縮写像 $T$ は、偶数なら $x/2$、奇数なら $(3x+1)/2$。最初の1で止める。奇数 $x$ から次の奇数への移動を1ブロックとし、長さを $k=\nu_2(3x+1)$ とする。偶数で出発するときは、初めの連続した半減も1ブロックに数える（`original_n_strict`）。
-
-ブロック直前の残りステップ数を $R$ とし、 $64\le R\le95$ から $32\le R-k\le63$ へ直接移る初期値を1件と数える。通過ブロックで終わる最後の3ブロックが $(1,1,1)$ ならA型。 $R$ は軌道の終点を見て決まる量である。
-
-| 初期値 | 奇数への移動 | 通過までの長さ | 判定 |
-|---:|---|---|---|
-| 47 | 47 → 71 → 107 → 161 | 1, 1, 1 | A型 |
-| 757 | 757 → 71 → 107 → 161 | 5, 1, 1 | 非A型 |
-| 2289 | 2289 → 1717 → 161 | 2, 5 | 非A型。残り68から63へ移り、出口直前を飛び越す |
-
-47と757は同じ辺で境界を越える。合流前に何回半減したかが判定を変える。[初期値ごとの記録](rt550/results/strict_all.csv)と[2289を追う例](connections/README.ja.md)で照合できる。
-
-## 2　8研究のどこがつながるか
-
-[固定した8コミット](connections/repositories.csv)から必要な列を抽出し、[出典とハッシュ](connections/inputs/provenance.csv)を保存した。表の番号は元の研究を表す。複数の研究で同じ初期値や事象を使っている。
-
-| 研究 | 比較するもの | 照合結果 |
+| Question | Study | Additional material |
 |---|---|---|
-| [① 有限ブロック](https://github.com/Riku-Tono/collatz-block-diagnostics) | 上限を越えるまでの実測と独立モデル | ⑤の実験2-Aと[条件付き通過率差](connections/results/rates.csv)が一致 |
-| [⑤ 観測方法の照合](https://github.com/Riku-Tono/reproduction_paradoxical-sequence) | 既知の593区間と550初期値 | ⑧と[9ファイル](connections/inputs/identical_files.csv)がバイト単位で一致 |
-| [⑧ 初回通過](https://github.com/Riku-Tono/paradoxical-sequence) | 直前のブロック列 | [538件](connections/results/pass_to_hall.csv)すべてを⑦の標本Aで特定 |
-| [⑦ 出口手前の状態](https://github.com/Riku-Tono/collatz-waiting-hall) | 出口までの距離 | 2,750初期値から[76,530事象](connections/results/samples.csv)を再構成 |
-| [⑥ 境界周辺の経路](https://github.com/Riku-Tono/collatz-boundary-front-geometry) | 出口直前を飛び越す事象と対照 | ⑦から[228件と対照47件](unit-runs/results/shape_pass_275.csv)を特定 |
-| [② 途中までの情報](https://github.com/Riku-Tono/collatz-prefix-side-descriptors) | 初期値・位置などの共通キー | ⑦と74,116件が一致。[比較対象](connections/results/prefix_groups.csv)は22初期値の532件 |
-| [③ 条件付き状態遷移](https://github.com/Riku-Tono/collatz-conditioned-state-audit) | 対にした軌道と末尾の状態列 | [50組](connections/inputs/03_pairs.csv)すべてが⑥の210候補に含まれる |
-| [④ 同時に変化する特徴](https://github.com/Riku-Tono/collatz-co-change-bundles) | 22種類の遷移、計100観測 | ③と度数は一致。変化判定は[198項目中5項目](state-audit/README.md)が異なる |
+| Which events recur across the eight studies? | [Cross-study report](studies/connections/README.md) | [Illustrated overview](studies/connections/Collatz-connections-en.pdf) · [State audit](studies/state-audit/README.md) |
+| Why do 469 crossings use two edges? | [RT550 benchmark](studies/rt550/RT550-Note.md) · [Unit runs](studies/unit-runs/README.md) | [Illustrated summary](studies/unit-runs/Unit-runs-en.pdf) · [Proofs](studies/unit-runs/Research-note.md) |
+| How close is the model at 103? | [Counting identities](studies/boundary103/README.md) · [Branch errors](studies/cancellation103/README.md) | [Measured counts and estimates](studies/cancellation103/summary.csv) |
+| Does cancellation persist under controls? | [Comparison of 2,188 families](studies/family/README.md) | [Sample-size controls](studies/family/robustness.csv) |
 
-**読み方の注意**　①の上限越えと⑧の最初の1到達では観測の終点が違う。③の末尾に基づく条件には未来の情報が含まれる。④の相違は4行で、該当する観測は重複を除いて45件。全9特徴が変化した行は原表で12、辞書による再集計で9だった。[両方の判定](connections/results/bundle_comparison.csv)を残した。後続の観測が①の偏りを説明できるかは未解決である。
+## What counts as a crossing?
 
-## 3　なぜ469件が2本に集まるのか
+Use $T(x)=x/2$ on even inputs and $T(x)=(3x+1)/2$ on odd inputs. Stop at the first 1. One block from an odd state $x$ ends at the next odd state and has length $k=\nu_2(3x+1)$. An even start contributes its initial halvings as one block. This convention is called `original_n_strict`.
 
-[Rozier・Terracolの既知の区間](https://arxiv.org/abs/2502.00948v5)を起点に、同じ範囲で初期値を重複なく数えた。[RT550短報](rt550/RT550-Note.md)のA型469件は帯内から始まる365件と上から入る104件の合計である。
+At a block boundary let $R$ be the remaining number of shortcut steps to 1. Count a start once if a block goes from $64\le R\le95$ to $32\le R-k\le63$. **Pattern A** requires the last three lengths, including the crossing, to be $(1,1,1)$. For instance, 47 and 757 both reach 71 and continue through 107 to 161. The lengths are $(1,1,1)$ from 47 and $(5,1,1)$ from 757. The crossing edge alone cannot identify the pattern.
 
-| 通過する軌道の条件 | 既知群のA型 | 3〜4,614のうち既知群以外 | 差（ポイント） |
-|---|---:|---:|---:|
-| 経由点の指定なし | 469 / 538 | 699 / 1,044 | +20.221 |
-| 91を通る | 469 / 524 | 685 / 743 | −2.690 |
-| 103を通る | 469 / 538 | 685 / 799 | +1.443 |
-| 175を通る | 469 / 538 | 685 / 830 | +4.645 |
+## What the eight studies share
 
-比較群を103で絞ると差が縮み、91で絞ると符号が変わる。[経由点別の表](unit-runs/results/gates.csv)は事後比較で、同じ下流の軌道を共有する初期値が含まれる。
+The [pinned source list](studies/connections/repositories.csv) and [input hashes](studies/connections/inputs/provenance.csv) let readers identify the exact records used in the [cross-study report](studies/connections/README.md). A worked example follows **2289 → 1717 → 161** as the remaining time drops from 70 to 68 and then to 63.
 
-**整数から導けること**　A型の通過では $R=64$ から63へ進む。着地点を奇数 $y$ とすると、長さ1の奇数ブロックは $y+1=3(x+1)/2$ を満たす。逆にたどれる回数は $y+1$ が3で割り切れる回数に等しく、初期値だけは偶数からもう1回足せる。よって最大連続長は $1+\nu_3(y+1)$。A型が可能な条件は $9\mid y+1$ である。
+| Studies | Reproducible connection |
+|---|---|
+| 01 block diagnostics and 05 coordinate audit | The [conditional rate difference](studies/connections/results/rates.csv) agrees under the upper-bound escape convention. This convention has a different endpoint from first arrival at 1. |
+| 05 and 08 first passes | [Nine files](studies/connections/inputs/identical_files.csv) are byte-identical. The catalogue contains 593 segments from 550 distinct starts. |
+| 08 and 07 waiting hall | All [538 crossings](studies/connections/results/pass_to_hall.csv) match by start and event position. |
+| 07 and 06 boundary geometry | Replaying 2,750 starts recovers 76,530 events, including [228 skips and 47 matched controls](studies/unit-runs/results/shape_pass_275.csv). |
+| 07 and 02 prefix descriptors | 74,116 event keys match. The [prefix comparison](studies/connections/results/prefix_groups.csv) uses 532 events from 22 starts. |
+| 06 and 03 conditioned states | All [50 selected pairs](studies/connections/inputs/03_pairs.csv) occur among 210 candidates. Only four controls recur across the pairs. |
+| 03 and 04 co-change bundles | Frequencies agree on all 22 transition keys. [Five of 198 feature flags](studies/state-audit/flag-review.csv) differ across four keys representing 45 observations. [Both classifications](studies/connections/results/bundle_comparison.csv) are retained. |
 
-103の残りは56。そこから7段戻ると奇数の候補は161、485、1461で、条件を満たすのは最初の2個だけ。次の表の件数は[既知群のA型だけ](rt550/results/strict_rt_edges.csv)を数えた。
+Shared trajectories limit independence. Some state labels use future information. The later observations leave the mechanism behind the original block discrepancy unresolved.
 
-| 奇数からの経路 | 最初だけ偶数の例外 | 既知群 |
-|---|---:|---:|
+## From the catalogue to two edges
+
+The [RT550 note](studies/rt550/RT550-Note.md) re-enumerates the finite benchmark of [Rozier and Terracol](https://arxiv.org/abs/2502.00948v5). Among crossings, the catalogue has 469 A cases out of 538, versus 699 out of 1,044 for the other starts from 3 to 4,614. Requiring a visit to 103 changes the latter fraction to 685/799. The gap drops from +20.221 to +1.443 percentage points. It becomes −2.690 when conditioning on 91. These are [retrospective comparisons](studies/unit-runs/results/gates.csv).
+
+**Integer argument.** A unit crossing must go from 64 to 63. An odd unit step into $y$ satisfies $y+1=3(x+1)/2$. The maximum run ending at an odd landing with 63 steps left is $1+\nu_3(y+1)$, including the possible initial even block. Hence A is possible exactly when $9\mid y+1$. The odd states seven steps before 103 are 161, 485 and 1461. Only the first two qualify.
+
+| Route | Exceptional initial block | Catalogue A count |
+|---|---|---:|
 | 47 → 71 → **107 → 161** | 142 → 71 | 358 |
 | 143 → 215 → **323 → 485** | 430 → 215 | 111 |
 
-経由点を175に変えても2本、次の263では4本になる。103を通る場合に5連続以上となる初期値は $63\cdot2^a$（整数 $a\ge0$）と62、190だけで、6連続は126だけ。[導出と証明](unit-runs/Research-note.md)・[局所の逆像](unit-runs/results/local_inverse.csv)
+The two edges still suffice for a visit to 175. A visit to 263 permits four. Through 103, five or more units occur exactly for $63\cdot2^a$ with integer $a\ge0$, and for 62 and 190. Only 126 attains six. See the [proof](studies/unit-runs/Research-note.md) and [local inverse lists](studies/unit-runs/results/local_inverse.csv).
 
-**計算機による有限全列挙**　経由点の指定を外し、残り63の奇数12,474,275個を2方式で列挙した。この境界でA型を実現できる辺は1,386,952種類。最大16連続を達成する初期値は710,491,111,422だけである。任意の位置での連続長にはこの上限を適用できない。[全列挙表](unit-runs/results/census.csv)・[達成例](unit-runs/results/witnesses.csv)
+**Finite computer-assisted result.** With no visit condition, two [inverse enumerations](studies/unit-runs/results/census.csv) give 12,474,275 odd landings at remaining time 63 and 1,386,952 possible A edges. The maximum run at this boundary is 16, attained only by [710,491,111,422](studies/unit-runs/results/witnesses.csv). A separate [forward scan](studies/unit-runs/results/scale.csv) through ten million finds 9,593 A edges, with 89.81% of A starts using the two above.
 
-## 4　103の逆像と相殺
+## What cancels at 103?
 
-103を訪れる初期値の集合を途中の15点と互いに重ならない12本の逆像木に分ける。 $B_N(r)$ を3から $N$ のうち $r$ を訪れる初期値の個数とする。A型の分子は次の式で数えられる。
+Write $B_N(r)$ for the number of starts in $[3,N]$ visiting $r$. The tree of 103 splits into 15 intermediate points and 12 disjoint branches. For the strict crossing count, add the two exceptional starts to the numerator when in range. Remove starts too close to 1 and any paths skipping the whole band from the denominator. See the [finite identities](studies/boundary103/README.md).
 
-$$
-A_N=B_N(47)+B_N(143)+[N\ge142]+[N\ge430].
-$$
-
-直接通過する分母 $D_N$ では、残り63以下から始まるものと、対象の帯を丸ごと飛び越すものを除く。下表の上限では前者が36、後者が0である。[任意の上限での式と除外条件](boundary103/Collatz103-ja.md)
-
-| 初期値上限 | 通過数 $D_N$ | A型数 $A_N$ | A型率 | 法9との差（ポイント） |
+| Upper cutoff | Crossings through 103 | A cases | A share | Observed minus mod 9 estimate, pp |
 |---:|---:|---:|---:|---:|
-| 100万 | 305,695 | 261,575 | 85.567314% | +0.195748 |
-| 1,000万 | 3,051,439 | 2,606,383 | 85.414881% | +0.043315 |
-| 1億 | 30,466,308 | 26,013,397 | 85.384146% | +0.012580 |
-| 10億 | 304,516,032 | 259,947,327 | 85.364086% | −0.007480 |
-| 100億 | 3,045,402,097 | 2,599,644,586 | **85.362934%** | **−0.008632** |
+| 10⁶ | 305,695 | 261,575 | 85.567314% | +0.195748 |
+| 10⁷ | 3,051,439 | 2,606,383 | 85.414881% | +0.043315 |
+| 10⁸ | 30,466,308 | 26,013,397 | 85.384146% | +0.012580 |
+| 10⁹ | 304,516,032 | 259,947,327 | 85.364086% | −0.007480 |
+| 10¹⁰ | 3,045,402,097 | 2,599,644,586 | **85.362934%** | **−0.008632** |
 
-根 $r$ の奇数逆像 $(2^e r-1)/3$ からさらに奇数へ分岐できる条件は $2^e r\equiv4,7\pmod 9$。該当する正の $e$ について $3/(2^e r)$ を足した重みで12本を比べ、飛び越し分のモデル補正を入れると **85.371566%** になる。分岐条件は厳密だが、重みから訪問数を推定する部分は近似である。
+An odd predecessor $(2^e r-1)/3$ is integral and can branch to another odd predecessor exactly when $2^e r\equiv4,7\pmod 9$. Summing $3/(2^e r)$ over those positive exponents and allowing for the skip correction gives **85.371566%**. Treating these weights as proxies for visit counts is a modeling assumption.
 
-![100億までの実測と法9モデルの寄与差。47側は−5.425282、143側は＋5.416650、合計は−0.008632ポイント](figures/cancellation.svg)
+![At ten billion, branch 47 contributes minus 5.425282 points, branch 143 plus 5.416650, leaving minus 0.008632.](studies/figures/cancellation.svg)
 
-143側のうち、6101だけで **+5.588747ポイント** を占める。6101を通る178,418,338件のうち169,028,608件は10844も通る。両方を別々に加算すると二重に数えてしまう。実測とモデルの分子・分母から6101を除くと、差は −0.879943 ポイントに広がる。
+The subtree of 6101 contributes **+5.588747 points** within branch 143. Of 178,418,338 starts reaching 6101, 169,028,608 also visit 10844. Removing the 6101 subtree from both numerators and denominators widens the gap to −0.879943 points. Raising the inverse path cutoff from 10,843 to 10,844 exposes 74 more interior nodes and changes the estimated 6101 share from 1.149% to 5.840%. The observed total stays fixed. The cutoff was identified after inspecting the data.
 
-逆像をたどる経路上の上限を10,843から10,844へ変えると、6101の内側に74点が加わり、推定シェアは1.149%から5.840%になる。変わるのは推定値だけで、実測の総数は変わらない。[詳しい導出](cancellation103/README-ja.md)・[全体](cancellation103/summary.csv)・[枝別](cancellation103/parts.csv)・[探索上限別](cancellation103/heights.csv)
+[Branch counts](studies/cancellation103/parts.csv) · [Totals](studies/cancellation103/summary.csv) · [Cutoff sensitivity](studies/cancellation103/heights.csv) · [Detailed derivation](studies/cancellation103/README.md)
 
-## 5　同じ形の木でも相殺するか
+## Does the same local structure force cancellation?
 
-$a_t=47+18432t$、 $b_t=143+55296t$ は10ステップ後に $c_t=103+39366t$ で合流する。 $t=0,\ldots,2187$ で12本の形と各根の法9の剰余を保った。比較では、12本の合計に対する2本の割合を使う。
+For $t=0,\ldots,2187$, the two roots $47+18432t$ and $143+55296t$ merge after ten steps at $103+39366t$. The family comparison uses the raw sum of the twelve branch counts. At $t=0$ and $N=10^{10}$ the raw fraction is **2,599,644,584 / 3,045,402,118**. The strict fraction above adds two starts to the numerator and adjusts the denominator by $15-36$ at this cutoff.
 
-| 100億まで、 $t=0$ | 分子 | 分母 | 割合 |
-|---|---:|---:|---:|
-| 103を通る直接通過でのA型率 | 2,599,644,586 | 3,045,402,097 | 85.362934% |
-| 12本のうち47・143の占める割合 | 2,599,644,584 | 3,045,402,118 | 85.362933% |
+Let $u,v$ be the two observed shares minus their model shares, both normalized over the twelve roots. Rank by increasing $E=|u+v|/(|u|+|v|)$. At $t=2$ both differences are negative and $E=1$ at ten billion. The common affine relation and shallow branching structure alone do not force cancellation.
 
-下段から上段に移るとき、分子には例外の2件を加え、分母には途中の15点を加えて36点を除く。下段では重みも12本だけで正規化する。
+- At cutoffs of 1, 2, 5 and 10 billion, 103 ranks [4th, 1st, 4th and 4th](studies/family/comparison.csv) out of 2,188.
+- Its [maximum E across the four cutoffs](studies/family/persistence.csv) is 0.001188, the smallest in the family. The next is 0.008666 at $t=945$. It also ranks first for [four disjoint intervals](studies/family/interval-worst.csv).
+- At equal visit counts of 100, 300 and 1,000, the same worst-case comparison ranks 103 [866th of 2,188](studies/family/robustness.csv). The fixed-cutoff ranking depends on sample sizes and gives no probability of chance cancellation.
 
-2本の実測シェアと法9の推定シェアの差を $u,v$ とし、 $E=|u+v|/(|u|+|v|)$ で相殺後に残る割合を測る。小さいほど強く相殺する。 $t=2$ では100億時点で両方とも負となり $E=1$。合流の形と $b_t=3a_t+2$ だけでは相殺を保証できない。
+## Reproduce
 
-| 比較方法 | 103の順位 | 元データ |
-|---|---:|---|
-| 上限10億、20億、50億、100億の各時点 | 4、1、4、4位 / 2,188組 | [時点別](family-study/family/comparison.csv) |
-| 同じ4時点で各組の最大 $E$ を比較 | 1位 / 2,188組 | [最大値の小さい順](family-study/family/persistence.csv) |
-| 初期値の範囲を重ならない4区間に分け、最大 $E$ を比較 | 1位 / 2,188組 | [区間別](family-study/family/interval-worst.csv) |
-| 12本の件数を100、300、1,000にそろえ、最大 $E$ を比較 | 866位 / 2,188組 | [件数と上限を変えた比較](family-study/family/robustness.csv) |
-
-4時点の最大 $E$ は103が0.001188、次点の $t=945$ が0.008666。固定した上限では103の訪問数が際立って多い。比較対象間の軌道の重複もあり、この順位から偶然の確率は推定できない。[法27での比較と検算方法](family-study/family/README-ja.md)
-
-## 6　再現と未解決の点
-
-[ZIPをダウンロード](https://github.com/Riku-Tono/collatz-conjecture/archive/refs/heads/main.zip)して展開し、ルートで次を実行する。CPython 3.13、標準ライブラリのみ。
+[Download the English reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.0.0/collatz-conjecture-v1.0.0-reproduction.zip) and run from the extracted root with CPython 3.13. The offline checks use only the standard library.
 
 ```console
 python -X utf8 -B reproduce.py
 python -X utf8 -B reproduce.py --full
 ```
 
-通常版は章をまたぐ照合と短い再計算、`--full` は深さ63の全列挙、1,000万までの走査、整数族の再集計も行う。**100億までの生の再走査は別手順**。[所要処理と実行方法](REPRODUCE.md)にPowerShell 7のコマンドを示した。
-
-[自然密度を仮定した極限式](boundary103/Collatz103-ja.md)は外部の結果に依存する。今回の有限計算からは極限での誤差幅も、2本のずれがどこまで相殺し続けるかも決まらない。各研究の出典と権利表示はそれぞれの資料を参照。統合版で一括のライセンスは設定していない。
+The full Python check includes the inverse census and forward scans through ten million. It reads the saved ten-billion counts. [Reproduction instructions](REPRODUCE.md) also cover the separate raw rescans. The limiting identities in the earlier note depend on external density results. The finite checks give no certified numerical error bound for the limit. Each source retains its original attribution and terms. No blanket license is assigned here.

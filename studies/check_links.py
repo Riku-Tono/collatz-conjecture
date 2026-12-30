@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
-FAMILY = ROOT / "family-study" / "family"
+FAMILY = ROOT / "family"
 ROOTS = (47, 143, 142, 214, 322, 484, 430, 646, 970, 1456, 274, 412)
 SLOPES = (18432, 55296, 55296, 82944, 124416, 186624, 165888, 248832,
           373248, 559872, 104976, 157464)

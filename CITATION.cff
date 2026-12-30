@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Please cite this version if you use the code, tables or research notes."
+title: "Boundary crossings and coalescence in Collatz trajectories"
+type: software
+authors:
+  - family-names: Tono
+    given-names: Riku
+version: "1.0.0"
+repository-code: "https://github.com/Riku-Tono/collatz-conjecture"
+url: "https://github.com/Riku-Tono/collatz-conjecture/releases/tag/v1.0.0"
+abstract: >-
+  How much of a recurring pattern in Collatz trajectories comes from
+  different starting integers sharing the same path? This study links
+  eight finite investigations by matching starts, events and state labels.
+  Of 538 boundary crossings in a catalogue of 550 starts, 469 end in at
+  least three consecutive unit blocks. All 469 use one of two edges.
+  Among starts from 3 to 10 billion that visit 103 and cross the boundary,
+  the measured share is 85.362934%. A modulo 9 model predicts 85.371566%.
+  The two branch errors exceed five percentage points each and almost
+  cancel. A comparison of 2,188 related inverse trees shows how the ranking
+  changes when visit counts are held fixed. The archive includes proofs
+  of finite identities, numerical tables, source references and scripts
+  for independent checks. The finite calculations do not establish the
+  limiting share or prove the Collatz conjecture.
+keywords:
+  - Collatz conjecture
+  - 3x+1 problem
+  - integer dynamics
+  - inverse trees
+  - computational number theory
+  - reproducible research

@@ -2,6 +2,7 @@
 /log/
 /scratch_controls/
 /_integration/
+/cancellation103/
 *.zip
 *.zip.sha256
 *.zip.sha256.txt

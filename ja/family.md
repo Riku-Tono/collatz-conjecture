@@ -1,10 +1,10 @@
 # 103の相殺の比較実験
 
-基準 t=0 と t=1～2187（3の7乗）を比較した。対象は 3≦n≦10,000,000,000。このフォルダーと隣の validation を一緒に展開する。[図解](Collatz-family-ja.pdf)・[時点別の比較](comparison.csv)・[4時点の比較](persistence.csv)を参照。
+基準 t=0 と t=1～2187（3の7乗）を比較した。対象は 3≦n≦10,000,000,000。このフォルダーと隣の validation を一緒に展開する。[図解](Collatz-family-ja.pdf)・[時点別の比較](../studies/family/comparison.csv)・[4時点の比較](../studies/family/persistence.csv)を参照。
 
 ## 計算の再現
 
-PowerShell 7 と Python 3.10 以降。計数・解析は Python 標準ライブラリのみを使用する。以下を family フォルダーで順に実行する。再実行で出力 CSV を上書きするため、保存済みの結果を残したい場合はコピーしたフォルダーを使う。
+PowerShell 7 と Python 3.10 以降。計数・解析は Python 標準ライブラリのみを使用する。以下を [family フォルダー](../studies/family/)で順に実行する。再実行で出力 CSV を上書きするため、保存済みの結果を残したい場合はコピーしたフォルダーを使う。
 
 ```powershell
 ./run.ps1 -Top 2187 -End 10000000000 -Workers 5
@@ -14,7 +14,7 @@ python -B analyze.py
 python -B controls.py
 ```
 
-check-gap.ps1 が完走した場合のみ、平行移動した通過条件に関する列を使用する。入力の範囲を変えた場合は再検証が必要となる。主指標は高い除外点の有無に依存しない。PDF 再生成のみ Windows のメイリオと Arial、Python の reportlab が必要で、最後に python -B report.py を実行する。報告書の解説と数値ラベルは今回の範囲に固定している。
+check-gap.ps1 が完走した場合のみ、平行移動した通過条件に関する列を使用する。入力の範囲を変えた場合は再検証が必要となる。主指標は高い除外点の有無に依存しない。PDF 再生成のみ Windows のメイリオと Arial、Python の reportlab が必要で、リポジトリのルートから `python -B ja/report.py` を実行する。報告書の解説と数値ラベルは今回の範囲に固定している。
 
 ## 主比較
 

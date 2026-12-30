@@ -4,14 +4,14 @@
 
 ## 実行方法
 
-[data](data/) に4表を同梱した。下記は各ファイルの GitHub 固定リンクで、[8研究の出典表](../connections/inputs/provenance.csv)の SHA-256 とも照合できる。
+[data](../studies/state-audit/data/) に4表を同梱した。状態語の表は分類名「複数同時に違う」を36行で `multiple_differences` と英訳した。[原表](local_state_words_by_pair.csv)もここに保存した。ルートの `reproduce.py` は英訳部分を元の表記に戻してからハッシュを確認する。下記は各ファイルの GitHub 固定リンクで、[8研究の出典表](../studies/connections/inputs/provenance.csv)の SHA-256 とも照合できる。
 
 1. [local_state_dictionary.csv](https://github.com/Riku-Tono/collatz-conditioned-state-audit/blob/9050cc56f97210a7f8b9716392df8cbfde245f88/source/local_state_dictionary.csv)
 2. [local_state_words_by_pair.csv](https://github.com/Riku-Tono/collatz-conditioned-state-audit/blob/9050cc56f97210a7f8b9716392df8cbfde245f88/source/local_state_words_by_pair.csv)
 3. [cross_basin_feature_change_flags.csv](https://github.com/Riku-Tono/collatz-co-change-bundles/blob/42c8f58046f3adcd27f2c37d482e6c8853fa7326/data/cross_basin_feature_change_flags.csv)
 4. [minus4_to_minus3_transition_table.csv](https://github.com/Riku-Tono/collatz-conditioned-state-audit/blob/875df7e882198b0fb0c3b904e21d6dedeed7ae4f/position-audit/minus4_to_minus3_transition_table.csv)
 
-Python 3.9 以降の標準ライブラリのみを使う。スクリプトのある場所で次のように実行する。引数は CSV を置いたフォルダーで、省略時は現在のフォルダーを読む。
+Python 3.9 以降の標準ライブラリのみを使う。[計算用フォルダー](../studies/state-audit/)で次のように実行する。引数は CSV を置いたフォルダーで、省略時は現在のフォルダーを読む。
 
 ```sh
 python check_states.py ./data
@@ -50,4 +50,4 @@ python check_states.py ./data
 
 ## 確認範囲
 
-統合版では公開CSV原本4表を用いて検算する。[差分の5項目](flag-review.csv)は[単位ブロックの検証で得た別表](../unit-runs/results/state_review.csv)でも確認できる。
+統合版では公開CSV原本4表を用いて検算する。[差分の5項目](../studies/state-audit/flag-review.csv)は[単位ブロックの検証で得た別表](../studies/unit-runs/results/state_review.csv)でも確認できる。

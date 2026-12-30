@@ -9,9 +9,10 @@ import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-import check_links
+from studies import check_links
 
-ROOT = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent
+ROOT = BASE / "studies"
 
 
 def run(folder, script, *args):
@@ -38,12 +39,42 @@ def compare(original, actual, pattern, number):
     print(f"  Matched {number} files byte for byte.", flush=True)
 
 
+def verify_manifest():
+    """The release archive has a per-file manifest in addition to the chapter digests."""
+    path = BASE / "SHA256SUMS"
+    if not path.exists():
+        return
+    checked = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        expected, name = line.split("  ", 1)
+        file = (BASE / name).resolve()
+        if name in checked or not file.is_relative_to(BASE) or not file.is_file():
+            raise ValueError(f"Invalid manifest entry: {name}")
+        if hashlib.sha256(file.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Checksum mismatch: {name}")
+        checked.add(name)
+    if not {"README.md", "reproduce.py", "studies/check_links.py"} <= checked:
+        raise ValueError("Incomplete release manifest")
+    print(f"PASS: verified {len(checked)} archived files", flush=True)
+
+
+def source_digest(path):
+    data = path.read_bytes()
+    if path.name == "local_state_words_by_pair.csv":
+        # Restore the original UTF-8 label before comparing the pinned upstream hash.
+        published = "\u8907\u6570\u540c\u6642\u306b\u9055\u3046".encode("utf-8")
+        if data.count(b",multiple_differences,") != 36:
+            raise ValueError("Unexpected split labels in the English table")
+        data = data.replace(b",multiple_differences,", b"," + published + b",")
+    return hashlib.sha256(data).hexdigest()
+
+
 def state_audit():
     folder = ROOT / "state-audit"
     with (ROOT / "connections/inputs/provenance.csv").open(encoding="utf-8") as f:
         hashes = {Path(r["file_or_zip_member"]).name: r["sha256"] for r in csv.DictReader(f)}
     paths = list((folder / "data").glob("*.csv"))
-    if len(paths) != 4 or any(hashlib.sha256(p.read_bytes()).hexdigest() != hashes[p.name] for p in paths):
+    if len(paths) != 4 or any(source_digest(p) != hashes[p.name] for p in paths):
         raise ValueError("State input mismatch against the pinned public tables")
     report = run(folder, "check_states.py", "data")
     for text in ("joined rows 22 observations 100 checked flags 198",
@@ -106,12 +137,12 @@ def regenerate(temp, full):
     if full:
         family = temp / "family"
         family.mkdir()
-        src = ROOT / "family-study/family"
+        src = ROOT / "family"
         for name in ("family.csv", "analyze.py", "controls.py"):
             shutil.copy2(src / name, family)
         valid = temp / "validation"
         valid.mkdir()
-        refs = ROOT / "family-study/validation"
+        refs = ROOT / "validation"
         shutil.copy2(refs / "check_family.py", valid)
         out = run(valid, "check_family.py", "10000000", "729")
         if (refs / "roots-1e7.csv").read_text(encoding="utf-8-sig").splitlines() != out.splitlines():
@@ -130,6 +161,7 @@ def main():
     if not __debug__ or sys.version_info < (3, 10):
         raise SystemExit("Use Python 3.10+ without -O or PYTHONOPTIMIZE")
     start = monotonic()
+    verify_manifest()
     check_links.main()
     state_audit()
     run(ROOT / "connections", "verify.py")
