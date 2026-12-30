@@ -5,25 +5,26 @@ type: software
 authors:
   - family-names: Tono
     given-names: Riku
-version: "1.1.0"
+version: "1.2.0"
 date-released: 2026-12-30
-doi: "10.5281/zenodo.25774843"
+doi: "10.5281/zenodo.25778987"
 repository-code: "https://github.com/Riku-Tono/collatz-conjecture"
-url: "https://github.com/Riku-Tono/collatz-conjecture/releases/tag/v1.1.0"
+url: "https://github.com/Riku-Tono/collatz-conjecture/releases/tag/v1.2.0"
 abstract: >-
-  Different starting integers can share a long stretch of a Collatz
-  trajectory. In a catalogue of 550 starts, 469 of 538 boundary crossings
-  end with three or more unit blocks. All 469 use just two edges. Among
-  starts from 3 through 100 billion that visit 103 and cross the specified
-  boundary, the same pattern occurs in 25,988,128,361 of 30,447,224,495
-  cases (85.354671%). Errors in a modulo 9 model partly cancel between
-  branches and between adjacent intervals. We give an exact congruence
-  for inverse paths when the parameter in 103 + 39366t shifts by 2187.
-  Paths with at most 16 odd inverse steps remain admissible under this
-  shift. At 103 the fraction of crossings with any fixed bound on the
-  number of odd steps before arrival tends to zero. These results leave
-  the limiting pattern share and the Collatz conjecture open. The archive
-  contains proofs, finite counts and programs for reproducing the checks.
+  This archive studies how Collatz trajectories from different starts
+  merge. Of 30,447,224,495 starts through 100 billion that visit 103
+  and cross the specified boundary, 25,988,128,361 (85.354671%) end the
+  crossing with at least three consecutive unit blocks. Version 1.2.0
+  adds five studies of weighted inverse paths and cancellation. For
+  depths J of at least 32, frequency 53 uniquely maximizes the modulus
+  of a weighted complex average over the odd targets in [3^J, 3^(J+1))
+  among frequencies 1 through 305. At target 103 and depth 32, frequency
+  5 is largest and 53 ranks 44th. A separate coefficient near 53.007126
+  cycles per doubling stays nonzero at 103 for every real cutoff from
+  2^23 to 2^29. An exact identity explains cancellation along chains of
+  doubles. The archive includes checks for 332 targets and unrefereed
+  arguments on congruence errors and natural density. The limiting
+  complex coefficient and the Collatz conjecture remain open.
 keywords:
   - Collatz conjecture
   - 3x+1 problem

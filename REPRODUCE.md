@@ -2,7 +2,7 @@
 
 [Research overview](README.md) · [Source revisions](studies/connections/repositories.csv) · [Citation metadata](CITATION.cff) · [Licenses](LICENSE.md)
 
-Run from the folder containing `reproduce.py` in this checkout or in the [current source ZIP](https://github.com/Riku-Tono/collatz-conjecture/archive/refs/heads/main.zip). The archived v1.1.0 release predates the five frequency-53 chapters. The checks below use only the Python standard library. The tested environment is Windows with CPython 3.13. PowerShell 7.4 or later is needed only for the separate raw counts. Keep assertions enabled and preserve file line endings.
+Extract the [v1.2.0 reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.2.0/collatz-conjecture-v1.2.0-reproduction.zip) or the [tagged source archive](https://github.com/Riku-Tono/collatz-conjecture/archive/refs/tags/v1.2.0.zip). Run from the folder containing `reproduce.py`. The checks below use only the Python standard library. The tested environment is Windows with CPython 3.13. PowerShell 7.4 or later is needed only for the separate raw counts. Keep assertions enabled and preserve file line endings.
 
 ## Check just the five frequency-53 chapters
 

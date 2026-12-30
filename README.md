@@ -1,8 +1,8 @@
 # Boundary crossings and coalescence in Collatz trajectories
 
-[Archived version · Zenodo v1.1.0 · DOI 10.5281/zenodo.25774843](https://doi.org/10.5281/zenodo.25774843) · [All versions on Zenodo](https://doi.org/10.5281/zenodo.25774842)
+[Zenodo · v1.2.0 · DOI 10.5281/zenodo.25778987](https://doi.org/10.5281/zenodo.25778987) · [All versions on Zenodo](https://doi.org/10.5281/zenodo.25774842)
 
-[日本語](ja/README.md) · [Archived v1.1.0 ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.1.0/collatz-conjecture-v1.1.0-reproduction.zip) · [Reproduction guide](REPRODUCE.md) · [Citation](CITATION.cff) · [Licenses](LICENSE.md)
+[日本語](ja/README.md) · [Download the v1.2.0 reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.2.0/collatz-conjecture-v1.2.0-reproduction.zip) · [Reproduction guide](REPRODUCE.md) · [Citation](CITATION.cff) · [Licenses](LICENSE.md)
 
 **How much of a recurring pattern comes from different starts sharing the same path?** In a catalogue of 550 starts, 538 cross a specified boundary. Of these, 469 crossings end with at least three consecutive blocks of length one. All 469 use just two integer edges.
 
@@ -120,7 +120,7 @@ Put $c_t=103+39366t$ for integers $t\ge0$. Moving from $t$ to $t+2187$ adds $2\c
 
 ## Reproduce
 
-Use this checkout or [download the current source](https://github.com/Riku-Tono/collatz-conjecture/archive/refs/heads/main.zip) and run from the root with CPython 3.13. The offline checks use only the standard library. The archived v1.1.0 ZIP and DOI predate the frequency-53 chapters.
+Extract the [English reproduction ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.2.0/collatz-conjecture-v1.2.0-reproduction.zip) or the [v1.2.0 source archive with Japanese notes](https://github.com/Riku-Tono/collatz-conjecture/archive/refs/tags/v1.2.0.zip). Run from the extracted root with CPython 3.13. The offline checks use only the standard library.
 
 ```console
 python -X utf8 -B reproduce.py

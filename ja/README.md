@@ -1,6 +1,6 @@
 # コラッツ軌道の境界と合流
 
-[旧版の記録 · Zenodo v1.1.0 · DOI 10.5281/zenodo.25774843](https://doi.org/10.5281/zenodo.25774843) · [全バージョン共通の DOI](https://doi.org/10.5281/zenodo.25774842)
+[Zenodo · v1.2.0 · DOI 10.5281/zenodo.25778987](https://doi.org/10.5281/zenodo.25778987) · [全バージョン共通の DOI](https://doi.org/10.5281/zenodo.25774842)
 
 [English](../README.md) · [8研究の図解](Collatz-connections-ja.pdf) · [逆像の図解](Unit-runs-ja.pdf) · [整数族の図解](Collatz-family-ja.pdf) · [再現手順](REPRODUCE.md) · [ライセンス](../LICENSE.md) · [単位ブロックの解説](unit-runs.md)
 
@@ -150,7 +150,7 @@ $c_t=103+39366t$ で $t$ を2,187増やすと、合流点は $2\cdot3^{16}$ 増�
 
 ## 7　再現と未解決の点
 
-この作業ツリーか、[GitHubの最新版](https://github.com/Riku-Tono/collatz-conjecture/archive/refs/heads/main.zip)を展開したルートで実行する。CPython 3.13、標準ライブラリのみ。冒頭のDOIと[英語版の再現用ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.1.0/collatz-conjecture-v1.1.0-reproduction.zip)は周波数53の各章を追加する前の v1.1.0 を指す。
+[英語版の再現用ZIP](https://github.com/Riku-Tono/collatz-conjecture/releases/download/v1.2.0/collatz-conjecture-v1.2.0-reproduction.zip)か、[日本語資料を含む v1.2.0 のソース一式](https://github.com/Riku-Tono/collatz-conjecture/archive/refs/tags/v1.2.0.zip)を展開し、ルートで次を実行する。CPython 3.13、標準ライブラリのみ。
 
 ```console
 python -X utf8 -B reproduce.py
