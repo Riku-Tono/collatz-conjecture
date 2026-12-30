@@ -1,0 +1,296 @@
+name: Zenodo next version
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      create_draft:
+        description: Create a draft for the latest stable release (off = read-only check)
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: zenodo-next-version
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    if: >-
+      github.repository == 'Riku-Tono/collatz-conjecture' &&
+      ((github.event_name == 'release' && !github.event.release.prerelease) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Verify research ZIP and prepare an unpublished version
+        shell: python3 -I {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WRITE_DRAFT: ${{ github.event_name == 'release' || inputs.create_draft }}
+          ZENODO_TOKEN: ${{ (github.event_name == 'release' || inputs.create_draft) && secrets.ZENODO_TOKEN || '' }}
+        run: |
+          """Keep the original series. Never publish, delete or execute archive content."""
+          import datetime as dt
+          import hashlib
+          import html
+          import io
+          import json
+          import os
+          import re
+          import time
+          import urllib.error
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+
+          # Published anchor, concept ID, suffix of the dedicated research asset.
+          SERIES = {
+              "Riku-Tono/collatz-conjecture": ("25778987", "25774842", "-reproduction"),
+              "Riku-Tono/collatz-kaleidoscope": ("25780137", "25780136", ""),
+          }
+          ORIGIN = "https://zenodo.org"
+
+
+          def require(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+
+
+          def report(line):
+              print(line, flush=True)
+              if "GITHUB_STEP_SUMMARY" in os.environ:
+                  with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+                      print(line + "\n", file=out)
+
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+
+          def request(url, method="GET", body=None, token="", accept="application/json",
+                      revision=None, limit=8_000_000, binary=False):
+              headers = {"Accept": accept, "User-Agent": "Riku-Tono-Zenodo-drafts/1.0"}
+              if token:
+                  headers["Authorization"] = "Bearer " + token
+              if revision is not None:
+                  headers["If-Match"] = str(revision)
+              if isinstance(body, bytes):
+                  headers["Content-Type"] = "application/octet-stream"
+              elif body is not None:
+                  headers["Content-Type"] = "application/json"
+                  body = json.dumps(body).encode()
+              req = urllib.request.Request(url, body, headers, method=method)
+              # Allow redirects only on unauthenticated GitHub release downloads.
+              op = urllib.request.build_opener() if binary and not token else urllib.request.build_opener(NoRedirect)
+              with op.open(req, timeout=90) as res:
+                  raw = res.read(limit + 1)
+              require(len(raw) <= limit, "Unexpected response size")
+              if binary:
+                  return raw
+              return json.loads(raw) if raw else None
+
+
+          def zenodo(method, path, body=None, *, revision=None, missing_ok=False):
+              token = os.environ.get("ZENODO_TOKEN", "")
+              require(method == "GET" or (token and os.environ["WRITE_DRAFT"] == "true"), "Writes disabled")
+              accept = "application/json" if "/files" in path else "application/vnd.inveniordm.v1+json"
+              try:
+                  return request(ORIGIN + "/api/records" + path, method, body, token, accept, revision)
+              except urllib.error.HTTPError as exc:
+                  # Zenodo's latest-version URL redirects to the canonical record.
+                  if method == "GET" and path.endswith("/versions/latest") and exc.code in (301, 302):
+                      match = re.fullmatch(r"https://zenodo\.org/api/records/([0-9]+)",
+                                           exc.headers.get("Location", ""))
+                      require(match, "Unexpected latest-version redirect")
+                      return zenodo("GET", "/" + match[1])
+                  if method == "GET" and missing_ok and exc.code == 404:
+                      return None
+                  raise RuntimeError(f"Zenodo {method} {path}: HTTP {exc.code}. Check My uploads.") from None
+
+
+          def version(value):
+              require(re.fullmatch(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}", value), "Expected X.Y.Z")
+              return tuple(map(int, value.split(".")))
+
+
+          def filename(repo, tag):
+              require(tag.startswith("v"), "Expected vX.Y.Z")
+              version(tag[1:])
+              return f"{repo.split('/')[1]}-{tag}{SERIES[repo][2]}.zip"
+
+
+          def fetch_release(repo):
+              url = f"https://api.github.com/repos/{repo}/releases/latest"
+              for delay in (0, 10, 20, 30, 45):
+                  if delay:
+                      time.sleep(delay)
+                  release = request(url, token=os.environ.get("GH_TOKEN", ""))
+                  tag = release["tag_name"]
+                  name = filename(repo, tag)
+                  require(not release["draft"] and not release["prerelease"], "Only final releases supported")
+                  if os.environ["GITHUB_EVENT_NAME"] == "release":
+                      event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
+                      require(event["release"]["id"] == release["id"] and event["release"]["tag_name"] == tag,
+                              "Event is not the latest stable release")
+                  assets = {a["name"]: a for a in release["assets"] if a["state"] == "uploaded"}
+                  if name in assets and name + ".sha256" in assets:
+                      break
+              else:
+                  raise RuntimeError(f"Attach {name} and {name}.sha256, then run manually")
+
+              def download(key, limit):
+                  asset = assets[key]
+                  url = f"https://github.com/{repo}/releases/download/{tag}/{key}"
+                  require(asset["browser_download_url"] == url and 0 < asset["size"] <= limit,
+                          "Unexpected asset URL or size")
+                  data = request(url, binary=True, accept="application/octet-stream", limit=limit)
+                  require(len(data) == asset["size"] and
+                          asset["digest"] == "sha256:" + hashlib.sha256(data).hexdigest(),
+                          "GitHub SHA-256 mismatch")
+                  return data
+
+              archive = download(name, 256 * 1024 * 1024)
+              checksum = download(name + ".sha256", 1024).decode("ascii").strip()
+              require(checksum == hashlib.sha256(archive).hexdigest() + "  " + name,
+                      "Release checksum file mismatch")
+              return release, archive
+
+
+          def citation(repo, tag, archive):
+              # Accept the CFF layout used by both projects. Never extract or execute files.
+              item = f"{repo.split('/')[1]}-{tag}/CITATION.cff"
+              with zipfile.ZipFile(io.BytesIO(archive)) as z:
+                  require(z.namelist().count(item) == 1 and z.getinfo(item).file_size < 65536,
+                          "Expected one small CITATION.cff at the package root")
+                  cff = z.read(item).decode("utf-8-sig").replace("\r\n", "\n")
+
+              def scalar(key, optional=False):
+                  found = re.findall(rf"^{key}:[ \t]*(.*)$", cff, re.M)
+                  if optional and not found:
+                      return ""
+                  require(len(found) == 1, "Missing or ambiguous CITATION.cff " + key)
+                  return found[0].strip().strip("\"'")
+
+              url = f"https://github.com/{repo}"
+              require(scalar("version") == tag[1:] and scalar("repository-code") == url
+                      and scalar("url") == f"{url}/releases/tag/{tag}", "CITATION.cff does not match release")
+              blocks = re.findall(r"^abstract: [>|]-?[ \t]*\n((?:(?:  [^\n]*)?\n)+)", cff + "\n", re.M)
+              require(len(blocks) == 1, "Use the existing multiline abstract format in CITATION.cff")
+              abstract = " ".join(blocks[0].split())
+              require(abstract and not re.search(r"\.zip\b|sha-?256|\b[a-f0-9]{64}\b", abstract, re.I),
+                      "Use a research abstract without filenames or checksums")
+              return scalar("title"), abstract, scalar("doi", optional=True)
+
+
+          def check_base(repo, base):
+              concept = SERIES[repo][1]
+              require(base["parent"]["id"] == concept and
+                      base["parent"]["pids"]["doi"]["identifier"] == "10.5281/zenodo." + concept,
+                      "Wrong Zenodo series")
+              require(base["is_published"] and base["versions"]["is_latest"] and
+                      base["id"].isdigit() and base["id"] != concept and
+                      base["custom_fields"]["code:codeRepository"] == "https://github.com/" + repo,
+                      "Unexpected Zenodo record or repository")
+
+
+          def check_next(repo, tag, archive, base):
+              check_base(repo, base)
+              title, abstract, cited = citation(repo, tag, archive)
+              require(version(tag[1:]) > version(base["metadata"]["version"].removeprefix("v")),
+                      "A new release must increase the version")
+              require(cited in ("", "10.5281/zenodo." + SERIES[repo][1]),
+                      "For a future release omit doi in CITATION.cff or use the concept DOI")
+              require(title == base["metadata"]["title"], "Research title changed. Review manually.")
+              return abstract
+
+
+          def prepare(repo, release, archive, base, api):
+              tag = release["tag_name"]
+              name = filename(repo, tag)
+              abstract = check_next(repo, tag, archive, base)
+              require(base["versions"].get("is_latest_draft") is True and not base.get("is_draft"),
+                      "Pending draft or missing edit rights. Check My uploads.")
+              current = "/" + base["id"]
+              require(api("GET", current + "/draft", missing_ok=True) is None,
+                      "The published version is being edited")
+
+              # Never retry writes. Existing drafts and partial uploads are left for review.
+              started = time.time()
+              d = api("POST", current + "/versions")
+              new_id = d["id"]
+              require(new_id.isdigit() and new_id not in (base["id"], SERIES[repo][1])
+                      and d["parent"]["id"] == SERIES[repo][1] and not d["is_published"]
+                      and d["versions"]["index"] == base["versions"]["index"] + 1
+                      and d["versions"].get("is_latest_draft") is True, "Unexpected draft")
+              report(f"Review the unpublished version at {ORIGIN}/uploads/{new_id}")
+              path = f"/{new_id}/draft"
+              files = path + "/files"
+              created = dt.datetime.fromisoformat(d["created"].replace("Z", "+00:00"))
+              require(started - 2 <= created.timestamp() <= time.time() + 5
+                      and not d["metadata"].get("version") and not d.get("pids", {}).get("doi")
+                      and not d["files"].get("count") and not api("GET", files)["entries"],
+                      "This is not a fresh empty draft. No changes made to it.")
+              rev = d["revision_id"]
+              require(api("GET", path)["revision_id"] == rev, "Draft changed during preparation")
+
+              # Preserve the author, rights, subjects, languages, related works and software fields.
+              meta = d["metadata"].copy()
+              meta["version"] = tag[1:]
+              meta["publication_date"] = dt.date.fromisoformat(release["published_at"][:10]).isoformat()
+              meta["description"] = f"<p>{html.escape(abstract)}</p>"
+              fields = d["custom_fields"]
+              require(fields.get("code:codeRepository") == "https://github.com/" + repo and
+                      {r["id"] for r in meta["rights"]} == {"cc-by-4.0", "mit"} and meta["creators"] and
+                      meta["title"] == base["metadata"]["title"], "Unexpected inherited metadata")
+              data = {"metadata": meta, "custom_fields": fields, "files": {"enabled": True},
+                      "access": {k: d["access"][k] for k in ("record", "files")}}
+              saved = api("PUT", path, data, revision=rev)
+              require(saved["id"] == new_id and saved["metadata"]["version"] == tag[1:]
+                      and not saved["is_published"], "Metadata update failed")
+              require(not api("GET", files)["entries"], "Draft files changed concurrently")
+              api("POST", files, [{"key": name}])
+              api("PUT", files + "/" + name + "/content", archive)
+              api("POST", files + "/" + name + "/commit")
+              items = api("GET", files)["entries"]
+              require(len(items) == 1 and items[0]["status"] == "completed" and
+                      items[0]["key"] == name and items[0]["size"] == len(archive) and
+                      items[0]["checksum"] == "md5:" + hashlib.md5(archive, usedforsecurity=False).hexdigest(),
+                      "Zenodo file check failed. Inspect the unpublished draft.")
+              report("ZIP verified. Review the description, date, rights and files, then publish manually.")
+
+
+          def main():
+              repo = os.environ["GITHUB_REPOSITORY"]
+              anchor, parent, _ = SERIES[repo]
+              release, archive = fetch_release(repo)
+              tag = release["tag_name"]
+              title, _, _ = citation(repo, tag, archive)
+              base = zenodo("GET", f"/{anchor}/versions/latest")
+              check_base(repo, base)
+              require(base["metadata"]["title"] == title, "Unexpected title")
+              old = version(base["metadata"]["version"].removeprefix("v"))
+              new = version(tag[1:])
+              name = filename(repo, tag)
+              report(f"Verified {name}. Series https://doi.org/10.5281/zenodo.{parent}")
+              if new == old:
+                  files = base["files"]["entries"]
+                  require(set(files) == {name} and files[name]["size"] == len(archive) and
+                          files[name]["checksum"] == "md5:" + hashlib.md5(archive, usedforsecurity=False).hexdigest(),
+                          "Existing version has different files. Do not reupload this tag.")
+                  report("Same version and identical ZIP already archived. No changes.")
+                  return
+              if os.environ["WRITE_DRAFT"] != "true":
+                  check_next(repo, tag, archive, base)
+                  report("Read-only check passed. A newer release is available. No changes.")
+                  return
+              require(os.environ.get("ZENODO_TOKEN"), "Configure the Actions secret ZENODO_TOKEN first")
+              prepare(repo, release, archive, base, zenodo)
+
+
+          if __name__ == "__main__":
+              main()
